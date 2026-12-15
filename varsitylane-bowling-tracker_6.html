@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VarsityLane — High School Bowling Scoring & Season Tracker</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --surface-3: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 84px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    button.success {
+      background: #16a34a;
+      border-color: #22c55e;
+      color: #fff;
+    }
+
+    button.warn {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: #f59e0b;
+      color: #fcd34d;
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    button.sm {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    /* Full Game Scorecard */
+    .score-scroll {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table.score-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 12px;
+    }
+
+    table.score-table th,
+    table.score-table td {
+      border: 1px solid var(--border);
+      padding: 4px;
+      text-align: center;
+      vertical-align: top;
+    }
+
+    table.score-table th {
+      background: var(--surface-2);
+      font-weight: 700;
+      padding: 6px 4px;
+    }
+
+    .bowler-cell {
+      text-align: left !important;
+      min-width: 165px;
+      background: rgba(15, 23, 42, 0.65);
+    }
+
+    .frame-box {
+      min-width: 58px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.12s ease;
+    }
+
+    .frame-box.active-frame {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .frame-top-bar {
+      height: 5px;
+      border-radius: 3px;
+      margin-bottom: 3px;
+    }
+
+    .marks-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 2px;
+      min-height: 17px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .mark-box {
+      min-width: 15px;
+      height: 15px;
+      line-height: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      border-radius: 3px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    .frame-score {
+      margin-top: 4px;
+      font-weight: 700;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .frame-owner {
+      font-size: 9px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 56px;
+    }
+
+    /* Pin Deck */
+    .pin-deck-wrap {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .pin-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .pin-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .pin-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      border: 2px solid #64748b;
+    }
+
+    .pin-btn.down {
+      background: #16a34a;
+      border-color: #4ade80;
+      color: #fff;
+    }
+
+    .pin-btn.standing {
+      background: #ef4444;
+      border-color: #fca5a5;
+      color: #fff;
+    }
+
+    .pin-btn.unselected {
+      background: #0f172a;
+      border-color: #475569;
+      color: #cbd5e1;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .key-btn {
+      padding: 9px 4px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px;
+      gap: 6px;
+    }
+
+    nav.bottom-nav button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 4px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    nav.bottom-nav button.active {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border-radius: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .heat-cell {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .eliminated-banner {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+  </style>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VarsityLane" />
+  <link rel="icon" type="image/svg+xml" href="data:image/png;base64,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" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAALZklEQVR4nO3dW2wcVxkH8G/iMYmVh3hAaEtg6+WhPLXbeoPiUMStQBLaFBUQ8EQKLRIkTQIUSJo0vaQNoRSRpInVlN5TnqCCVkCLW0G5CYg3ArehbxFgSFyUF+w+ORdb4cE567nuXHZmzvfN+f+kkXzf8cz3P985s+O1tdxpECdv/cDYRd37AMX53x/XW7r3wc3SGQAHxQ5ENK0xFKUHAEUP3ZQdhtIC4HwQhQ/JTf+hnCAUHgAUPvSi6CAUFgDnQyh8yM/074sJQu4BQOFDkfIOQq4BcD6M4ofiTf8uvxDkEgAUPuiQRxB6DoDzERQ/6DP9295CsKSXb0bxg2691mDmDuBch+IHPqZfydYJMgXAue4lFD+wM/3KutQhSB2AQRQ/MDaTMgSpAjD4URQ/8Dfzm+QhSLwIRvGDFGlqNVEHGPwYih/kmfl1fCeI7QAofpAqSe3asT+F1d/vAOSrawcY/DhGf5AtroYj1wCDa1H8UB0zL4evB3q6FQJAutAOMLgOoz9Uz8xLwS4QsQjGyhfMEJgCDa57GaM/VFJYbQc7AAZ/MIhnDbBiPUZ/qL43x9Z2hnlvB8DoD4bprAFWfAKjP5jBXeuLHQCjPxgIT4SB0azlToNW3IDpD5jnzRfWWugAYLSFNQDm/2CoS4tgJADMhCkQGM1aufEkFsBgLHQAMJqN6T+YzMb8B0yGDgBGwxoAjIYOAEZDBwCjoQOA0WzcBgEmwxQIjIYpEBgNHQCMhg4ARkMHAKPZF9EBwGDoAGA0rAHAaOgAYDR0ADBa/H+JBGPNPv/JyM8N3PTzEvekOLgXCAJmn7+RiIjOnDoR+TW1epOIiAZu+kUp+1QUTIGgY/a5+MJX1Nd0gvApmUHAFCihYw++O/X3rNn+rwL2pBizz92YqPD93EGQGALrsk3/wN/F+xz7XvpiT2rNDn6hmP1ZtuL3q9WbNPBpWSFAB6BiCz7usTgGwiTWZZvN7QDHHkhe+FdfcWXqn//aydcTf+2aO/QEYfan+Yz+Sq3epIHPyOkCxnWAJEWfpdiT/pyoULj3S1cYTGTMzXDj3+1e+HkVfRz348SFYWSnzCBIqqnKd4BuhV9W0Sd5/LAwqH2XGgQJrNqW6q4BxveFF7/uwu8mqiuM7CouBGefze8q0LLPypn/E1W0A0gsfEXtoz8I6ncqMggmsmpb/lmpDjC+rxH4mITCjxLWEUZ2Teb+OGef3dBTF1gY/X+Z4x6Vw6ptrU4Axr/T8LwvufD9/EEYuXMy98c4+5MNRJTsVghF3Qqx7HPyip+oIgHwFz5RtYpfCe0GmoIgvfAVq7ZNdgDG9zYCH6ti8SuhIdg9Wchjnf3xhsjPLfu87MJXRAfAX/xVLny/wJSooBBU3RKyiCRuJhc/UfD3Hd/b0H5OJG4i/yZ4/P6G533Til8JhMB3XCCeuA6A4vcKDQGD8yRlE9UBxu9reN43vfiVQAh8xwmiib0ZDsXvdfUVV3oWxlLPa9nEdID2nkbnbRR/OPdxcR8viLZE+yQswYaTmc3CcdN//jhv7BfB7T1DnpOK0b87//Fp7xnSfg45b2KmQEQo/qRwnJJj3QHa9y6O/jip6XjWA/eiC0RtbP8eoH3PUPwXMRR2A5m6cUyn9j1DtHrPv3XvBjt8O4CLlNE/6u7JPF91IY3AcdN9ThluLDtA+255o39ckZ85dUJ7J2jfPUSr70vWBc796IbYr1n6hRd63SXt2L82qK7RP81UJukIryME/ifIos73uWe8BZ/kd/L/Lks3ygsEuw7Qvkv/6N9tKqN7FO9V+64hWn3/YhdQhd/L64Iq6thICgLrDqBj9JcwlUkrrAucO5q98KP4XzF66c38g8CuA+jEeSqTFzWoFLkwlxQE6+3bJ9n8Rdjx3Zd33uY4+ru5A5D1+8o2edVKbY/9ntbj2h67G16XQYVKWtRSu0Yezh+9Xn99hWxsboU4fufl8V/EWFxx6y5+Xc9FuB///NPXa92HMHw6gIuUJ778oorc9OJXOiHQXWuuDYtgl1q9men6d9LPAT8sO4BO3KcyaXEZ/ZUzp07Q+af4dAEWHeD4Tr1Xf/yiOoG04vcbeHFM9y6ww/qJMJ2kFzsRv9FfUc+jvOXWF3XvCo8OIJG0DnHVpmndu0B/P+Lo3oUAHmsAYbjd9hyG076EOXPqBJ1/Qv9agM3zAFIkuVcI5NDeAY7v4LUA7ibNvUKQkOb6sy9KnINAZeiuPyyCDcFxAcoBLoOCXprrD4tgMJr2RbAkuO25AJrrDx0gJSn3CnHZjyi1epP6v/Ir3buBDpAF19uexdFdexauAmUmodiT3t5dtlq9Sf1f1T/6E+EqEOjCpO6wBqg4bp2qVm9S/yYeoz8ROgDowKjmGPyHGCgaly5Qqzepf/MY6a+5xU37FOi9B0533vb/93PIj+4QLBY/L2L/SySkp+uqUK3eJPu2MWLzCmwuuAxqGNUJygiCeiz7Nn4jv4JFsIFeO/k61erFvUZop/C38C18BR3AUGq9lWcQJBW+Yr1t739YTM3+uu1dnbe5/2WYZO4LDasOLV6AmDu83vN1WV4gzN4qp/AVdAAgomDxJrlqJLHg/bAGMFmXc29vk1/cSWh/HiAMng8oBo5rkP7boS9tq0YX56NQvFWjp7Wfcw6b3bUPQoXhvBMxmwKtGp3qvI12nS/P1R/XcTYdFsEmwjnvYNUB/NAF8oHjGI3dzXCth6fob5vfqXs3Kqv18BQ6gAvrDkCE0atXOH7dsbkM6t5aR7BIK0LryJT2c8ttY98BiDCKZYXjFo9lByCLqPUIukCeWo9g9BfXAdwhwGiWjvt4YTCJxrYDdDYXhCCZwHHSfQ4ZbwxeFaL71vrhG55ziRB05z8+C8dP/3nkurGeAin+EEAyOG7x+E+BLm2tRxdPJrpAOM+8/9E3tJ8zCZuIDhAGIfDC8chGTAcgi6j1GNYDYQLz/scw+le2AyAEXqHFD4lZzv7TLF4VIq2JL6/0vG/iK0n4i3/4cRR/WuI6gOI/2aZ1AhR/PizngMwOoEzcujLwsSp3g7CgDz+B4s9KbAdQwk5+VbsBij9/lnNQdgdwm7iluuuCwJTnSRR+HioVAKJgCIhkByF01Efx58ZyDk5VKgBERBO3vCP045KCEDWNG37yvyXvSbVZzkPVC4Ay8SV5QYgs/KdQ+EWodACIokNAxCsI3RbuKP7iWM6hagdAmfhidBCI9IQh7mrV8NMo/KIZEwAlLghExYYhySVaFH55LOewWQFwm7g5PgxKllCkeT5i+CiKXgdr0OAAKK+mCELerkHha2UNjiIAfq9uLC4Q1zyDgucEAUgoSyhQ7PxZy50G9e/9E0IAxrmw+/2W+JvhAHpx6b9EWnr3AkCThQCg/sFQmAKB0azlToOIiPr3/RkLYTDGhV3XWkToAGA4u/MW1gFgoE4HuLDzWkQAjOCuddvzGUQADNNZBCv2A1gMQ3XN3eGd6diBr0AXAIMErgLN7cBaAKoprLaDHYCI0AbAFIE1gGI/+BesBaAy5ra/L3RUxxNhYLTIDkBEZH8fXQDkm/t2+OhPFNMBun0jgARxNRyxCHZBBKDCYtcAc99CFwCZktRu1zWAm/0DrAdAjrlvJhu4E18FSvoDAXRLU6uJO4Bi70cnAL7mbk83UKcOABFRH0IADM2nLH6ijAEgIurbfwwhADbmb1+TaYqeOQBERH0HEALQb/4b2YqfqMdbIXp5YIA89FqDPXUApe8gOgGUb/7rvQ/AuQRAQRCgDHkUvpJrAIiI+h5CCKA481/Ld9qdewAUBAHylHfhK4UFQOk7hCBAdvPbir3QUngAFAQB0ii68JXSAqD0HUYQINr81nIvrZceADeEAYjKL3o3rQEI0zc6jlBU2PyWEVZPnv4fMYx9LYp2QHYAAAAASUVORK5CYII=" />
+  <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogIlZhcnNpdHlMYW5lIFx1MjAxNCBIUyBCb3dsaW5nIFRyYWNrZXIiLCAic2hvcnRfbmFtZSI6ICJWYXJzaXR5TGFuZSIsICJkZXNjcmlwdGlvbiI6ICJIaWdoIHNjaG9vbCBib3dsaW5nIHNjb3JpbmcgYW5kIHNlYXNvbiB0cmFja2VyIGZvciBmdWxsIGdhbWVzLCBCYWtlciByb3RhdGlvbnMsIHN1YnN0aXR1dGlvbnMsIHBpbiBsZWF2ZXMsIGFuZCBHb29nbGUgU2hlZXRzIGV4cG9ydC4iLCAic3RhcnRfdXJsIjogIi4vIiwgInNjb3BlIjogIi4vIiwgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdC1wcmltYXJ5IiwgImJhY2tncm91bmRfY29sb3IiOiAiIzBiMTEyMCIsICJ0aGVtZV9jb2xvciI6ICIjMGYxNzJhIiwgImljb25zIjogW3sic3JjIjogImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBTUFBQUFEQUNBWUFBQUJTM0d3SEFBQUxaa2xFUVZSNG5PM2RXMndjVnhrSDhHL2lNWW1WaDNoQWFFdGc2K1doUExYYmVvUGlVTVN0UUJMYUZCVVE4RVFLTFJJa1RRSVVTSm8wdmFRTm9SU1JwSW5WbE41VG5xQ0NWa0NMVzBHNUNZZzNBcmVoYnhGZ1NGeVVGK3crT1JkYjRjRTU2N251WEhabXp2Zk4rZitra1h6ZjhjejNQOTg1cytPMXRkeHBFQ2R2L2NEWVJkMzdBTVg1M3gvWFc3cjN3YzNTR1FBSHhRNUVOSzB4RktVSEFFVVAzWlFkaHRJQzRId1FoUS9KVGYraG5DQVVIZ0FVUHZTaTZDQVVGZ0RuUXloOHlNLzA3NHNKUXU0QlFPRkRrZklPUXE0QmNENk00b2ZpVGY4dXZ4RGtFZ0FVUHVpUVJ4QjZEb0R6RVJRLzZEUDkyOTVDc0tTWGIwYnhnMjY5MW1EbUR1QmNoK0lIUHFaZnlkWUpNZ1hBdWU0bEZEK3dNLzNLdXRRaFNCMkFRUlEvTURhVE1nU3BBakQ0VVJRLzhEZnptK1FoU0x3SVJ2R0RGR2xxTlZFSEdQd1lpaC9rbWZsMWZDZUk3UUFvZnBBcVNlM2FzVCtGMWQvdkFPU3Jhd2NZL0RoR2Y1QXRyb1lqMXdDRGExSDhVQjB6TDRldkIzcTZGUUpBdXRBT01MZ09vejlVejh4THdTNFFzUWpHeWhmTUVKZ0NEYTU3R2FNL1ZGSlliUWM3QUFaL01JaG5EYkJpUFVaL3FMNDN4OVoyaG5sdkI4RG9ENGJwckFGV2ZBS2pQNWpCWGV1TEhRQ2pQeGdJVDRTQjBhemxUb05XM0lEcEQ1am56UmZXV3VnQVlMU0ZOUURtLzJDb1M0dGdKQURNaENrUUdNMWF1ZkVrRnNCZ0xIUUFNSnFONlQrWXpNYjhCMHlHRGdCR3d4b0FqSVlPQUVaREJ3Q2pvUU9BMFd6Y0JnRW13eFFJaklZcEVCZ05IUUNNaGc0QVJrTUhBS1BaRjlFQndHRG9BR0EwckFIQWFPZ0FZRFIwQURCYS9IK0pCR1BOUHYvSnlNOE4zUFR6RXZla09MZ1hDQUptbjcrUmlJak9uRG9SK1RXMWVwT0lpQVp1K2tVcCsxUVVUSUdnWS9hNStNSlgxTmQwZ3ZBcG1VSEFGQ2loWXcrK08vWDNyTm4rcndMMnBCaXp6OTJZcVBEOTNFR1FHQUxyc2szL3dOL0YreHo3WHZwaVQyck5EbjZobVAxWnR1TDNxOVdiTlBCcFdTRkFCNkJpQ3o3dXNUZ0d3aVRXWlp2TjdRREhIa2hlK0ZkZmNXWHFuLy9heWRjVGYrMmFPL1FFWWZhbitZeitTcTNlcElIUHlPa0N4bldBSkVXZnBkaVQvcHlvVUxqM1MxY1lUR1RNelhEajMrMWUrSGtWZlJ6MzQ4U0ZZV1NuekNCSXFxbktkNEJ1aFY5VzBTZDUvTEF3cUgyWEdnUUpyTnFXNnE0Qnh2ZUZGNy91d3U4bXFpdU03Q291QkdlZnplOHEwTExQeXBuL0UxVzBBMGdzZkVYdG96OEk2bmNxTWdnbXNtcGIvbG1wRGpDK3J4SDRtSVRDanhMV0VVWjJUZWIrT0dlZjNkQlRGMWdZL1grWjR4NlZ3NnB0clU0QXhyL1Q4THd2dWZEOS9FRVl1WE15OThjNCs1TU5SSlRzVmdoRjNRcXg3SFB5aXArb0lnSHdGejVSdFlwZkNlMEdtb0lndmZBVnE3Wk5kZ0RHOXpZQ0g2dGk4U3VoSWRnOVdjaGpuZjN4aHNqUExmdTg3TUpYUkFmQVgveFZMbnkvd0pTb29CQlUzUkt5aUNSdUpoYy9VZkQzSGQvYjBINU9KRzRpL3laNC9QNkc1MzNUaWw4SmhNQjNYQ0NldUE2QTR2Y0tEUUdEOHlSbEU5VUJ4dTlyZU40M3ZmaVZRQWg4eHdtaWliMFpEc1h2ZGZVVlYzb1d4bExQYTluRWRJRDJua2JuYlJSL09QZHhjUjh2aUxaRSt5UXN3WWFUbWMzQ2NkTi8vamh2N0JmQjdUMURucE9LMGI4Ny8vRnA3eG5TZmc0NWIyS21RRVFvL3FSd25KSmozUUhhOXk2Ty9qaXA2WGpXQS9laUMwUnRiUDhlb0gzUFVQd1hNUlIyQTVtNmNVeW45ajFEdEhyUHYzWHZCanQ4TzRDTGxORS82dTdKUEY5MUlZM0FjZE45VGhsdUxEdEErMjU1bzM5Y2taODVkVUo3SjJqZlBVU3I3MHZXQmM3OTZJYllyMW42aFJkNjNTWHQyTDgycUs3UlA4MVVKdWtJcnlNRS9pZklvczczdVdlOEJaL2tkL0wvTGtzM3lnc0V1dzdRdmt2LzZOOXRLcU43Rk85Vis2NGhXbjMvWWhkUWhkL0w2NElxNnRoSUNnTHJEcUJqOUpjd2xVa3JyQXVjTzVxOThLUDRYekY2NmMzOGc4Q3VBK2pFZVNxVEZ6V29GTGt3bHhRRTYrM2JKOW44UmRqeDNaZDMzdVk0K3J1NUE1RDErOG8yZWRWS2JZLzludGJqMmg2N0cxNlhRWVZLV3RSU3UwWWV6aCs5WG45OWhXeHNib1U0ZnVmbDhWL0VXRnh4Nnk1K1hjOUZ1Qi8vL05QWGE5MkhNSHc2Z0l1VUo3Nzhvb3JjOU9KWE9pSFFYV3V1RFl0Z2wxcTltZW42ZDlMUEFUOHNPNEJPM0tjeWFYRVovWlV6cDA3USthZjRkQUVXSGVENFRyMVhmL3lpT29HMDR2Y2JlSEZNOXk2d3cvcUpNSjJrRnpzUnY5RmZVYytqdk9YV0YzWHZDbzhPSUpHMERuSFZwbW5kdTBCL1ArTG8zb1VBSG1zQVliamQ5aHlHMDc2RU9YUHFCSjEvUXY5YWdNM3pBRklrdVZjSTVORGVBWTd2NExVQTdpYk52VUtRa09iNnN5OUtuSU5BWmVpdVB5eUNEY0Z4QWNvQkxvT0NYcHJyRDR0Z01KcjJSYkFrdU8yNUFKcnJEeDBnSlNuM0NuSFpqeWkxZXBQNnYvSXIzYnVCRHBBRjE5dWV4ZEZkZXhhdUFtVW1vZGlUM3Q1ZHRscTlTZjFmMVQvNkUrRXFFT2pDcE82d0JxZzRicDJxVm05Uy95WWVvejhST2dEb3dLam1HUHlIR0NnYWx5NVFxemVwZi9NWTZhKzV4VTM3Rk9pOUIwNTMzdmIvOTNQSWorNFFMQlkvTDJML1N5U2twK3VxVUszZUpQdTJNV0x6Q213dXVBeHFHTlVKeWdpQ2VpejdObjRqdjRKRnNJRmVPL2s2MWVyRnZVWm9wL0MzOEMxOEJSM0FVR3E5bFdjUUpCVytZcjF0NzM5WVRNMyt1dTFkbmJlNS8yV1laTzRMRGFzT0xWNkFtRHU4M3ZOMVdWNGd6TjRxcC9BVmRBQWdvbUR4SnJscUpMSGcvYkFHTUZtWGMyOXZrMS9jU1doL0hpQU1uZzhvQm81cmtQN2JvUzl0cTBZWDU2TlF2RldqcDdXZmN3NmIzYlVQUW9YaHZCTXhtd0t0R3AzcXZJMTJuUy9QMVIvWGNUWWRGc0Vtd2pudllOVUIvTkFGOG9IakdJM2R6WEN0aDZmb2I1dmZxWHMzS3F2MThCUTZnQXZyRGtDRTBhdFhPSDdkc2JrTTZ0NWFSN0JJSzBMcnlKVDJjOHR0WTk4QmlEQ0taWVhqRm85bEJ5Q0xxUFVJdWtDZVdvOWc5QmZYQWR3aHdHaVdqdnQ0WVRDSnhyWURkRFlYaENDWndISFNmUTRaYnd4ZUZhTDcxdnJoRzU1emlSQjA1ejgrQzhkUC8zbmt1ckdlQWluK0VFQXlPRzd4K0UrQkxtMnRSeGRQSnJwQU9NKzgvOUUzdEo4ekNadUlEaEFHSWZEQzhjaEdUQWNnaTZqMUdOWURZUUx6L3NjdytsZTJBeUFFWHFIRkQ0bFp6djdUTEY0VklxMkpMNi8wdkcvaUswbjRpMy80Y1JSL1d1STZnT0kvMmFaMUFoUi9QaXpuZ013T29FemN1akx3c1NwM2c3Q2dEeitCNHM5S2JBZFF3azUrVmJzQmlqOS9sbk5RZGdkd203aWx1dXVDd0pUblNSUitIaW9WQUtKZ0NJaGtCeUYwMUVmeDU4WnlEazVWS2dCRVJCTzN2Q1AwNDVLQ0VEV05HMzd5dnlYdlNiVlp6a1BWQzRBeThTVjVRWWdzL0tkUStFV29kQUNJb2tOQXhDc0kzUmJ1S1A3aVdNNmhhZ2RBbWZoaWRCQ0k5SVFoN21yVjhOTW8vS0laRXdBbExnaEV4WVloeVNWYUZINTVMT2V3V1FGd203ZzVQZ3hLbGxDa2VUNWkrQ2lLWGdkcjBPQUFLSyttQ0VMZXJrSGhhMlVOamlJQWZxOXVMQzRRMXp5RGd1Y0VBVWdvU3loUTdQeFp5NTBHOWUvOUUwSUF4cm13Ky8yVytKdmhBSHB4NmI5RVducjNBa0NUaFFDZy9zRlFtQUtCMGF6bFRvT0lpUHIzL1JrTFlUREdoVjNYV2tUb0FHQTR1L01XMWdGZ29FNEh1TER6V2tRQWpPQ3VkZHZ6R1VRQUROTlpCQ3YyQTFnTVEzWE4zZUdkNmRpQnIwQVhBSU1FcmdMTjdjQmFBS29wckxhREhZQ0kwQWJBRklFMWdHSS8rQmVzQmFBeTVyYS9MM1JVeHhOaFlMVElEa0JFWkg4ZlhRRGttL3QyK09oUEZOTUJ1bjBqZ0FSeE5SeXhDSFpCQktEQ1l0Y0FjOTlDRndDWmt0UnUxeldBbS8wRHJBZEFqcmx2Smh1NEUxOEZTdm9EQVhSTFU2dUpPNEJpNzBjbkFMN21iazgzVUtjT0FCRlJIMElBRE0ybkxINmlqQUVnSXVyYmZ3d2hBRGJtYjErVGFZcWVPUUJFUkgwSEVBTFFiLzRiMllxZnFNZGJJWHA1WUlBODlGcURQWFVBcGU4Z09nR1ViLzdydlEvQXVRUkFRUkNnREhrVXZwSnJBSWlJK2g1Q0NLQTQ4MS9MZDlxZGV3QVVCQUh5bEhmaEs0VUZRT2s3aENCQWR2UGJpcjNRVW5nQUZBUUIwaWk2OEpYU0FxRDBIVVlRSU5yODFuSXZyWmNlQURlRUFZaktMM28zclFFSTB6YzZqbEJVMlB5V0VWWlBudjRmTVl4OUxZcDJRSFlBQUFBQVNVVk9SSzVDWUlJPSIsICJzaXplcyI6ICIxOTJ4MTkyIiwgInR5cGUiOiAiaW1hZ2UvcG5nIiwgInB1cnBvc2UiOiAiYW55IG1hc2thYmxlIn0sIHsic3JjIjogImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBZ0FBQUFJQUNBWUFBQUQwZU5UNkFBQWNGVWxFUVZSNG5PM2RXYkFsZDEwSDhQOGhOeXlWaDh6bElSUEJrZkVoUHNXSlpDaUNXbTZvZ0FsWTdqNHBDaXI3SnNxK0NPS0NDd0lCQVFVQytPUnVLV0xRY2krVm1RQVI1QzBxc1pKbzhXTGlVOGhrVXZGaE9Nek51ZWZjMDkybnUvL0w3L09wbWlxSzNMblQwM1A3ZkwvLzM3LzduTVZsK3ljVDVYbjBOOTM4WU81akFCakQvLzdqMHhhNWo0SERGZ3BBSHZzQ0hpQ2xsTkxkQ2tJV0NzQU1oRDFBUDByQjlCU0FDUWg4Z0hFcEJPTlRBRVlnOEFIbXBSRHNUZ0VZU09nRGxFRVpHRVlCNkdIL200VStRTW51L2dkbG9Dc0ZZQXVoRDFBblplQm9Dc0FHZ2grZ0RZckFlZ3JBQVVJZm9HM0t3RVVLUUJMOEFORW9Bc0VMZ09BSGlDMXlFUWhaQVBhL1JmQURjTkhkZngrdkNJUXFBSUlmZ0tORUtnSWhDb0RnQjZDUENFWGdZYmtQWUdyQ0g0QytJbVJIc3hPQUNQOTRBRXl2MVdsQWN3VkE4QU13aGRhS1FGTUZZUDliaFQ4QTA3bjc3OW9wQVUwVUFNRVB3SnhhS0FMVjN3UW8vQUdZV3d2WlUzVUJhT0VmQUlBNjFaNUJWVzRCMUg3U0FXaExqVnNDMVUwQWhEOEFwYWt4bTZxYUFPeC9XMzBuR0lBNDd2N2JlaVlCVlJRQXdROUFUV29vQXNWdkFRaC9BR3BUUTNZVlhRQnFPSUVBc0U3cEdWWnNBU2o5eEFIQU5pVm5XWkVGb09RVEJnQjlsSnBweGQwRXVQL2tNazhVQU96aTdyOHA2OGJBb2dyQS9wTS9MdndCYU5iZGYvUFVZa3BBTVZzQXdoK0ExcFdVZFVVVWdKSk9DQUJNcVpUTXkxNEFTamtSQURDWEVySXY2ejBBeHdvNEFRQ1F5ejBaN3duSVZnQ09mYnZ3QjRCNy9qcFBDY2l5QlNEOEFlQ0NYSms0ZXdFUS9nRHdVRG15Y2RZQ0lQd0JZTDI1TTNLMkFpRDhBZUJvYzJibExBVkErQU5BTjNObDV0NGNmMGdxNW8wUEFZQ1VacGdBSFBzT3EzOEE2R09PN0p5MEFBaC9BQmhtNmd5ZHJBQUlmd0RZelpSWm12MnpBQUNBK1UzeVZzREh2dFBxSHdER2NzOWZqZjkyd2FOUEFJUS9BSXhyaW13ZHRRQUlmd0NZeHRnWjZ4NEFBQWhvdEFKZzlROEEweG96YTBjcEFNSWZBT1l4VnVhTzgxYkEzdW9YQUtxeTh3VGcyRk9zL2dGZ1RtTmtyNXNBQVNDZ25RcUExVDhBNUxGckJnOHVBTUlmQVBMYUpZdHRBUUJBUUlNK0MrRFlVNjMrQWFBVTkzeTgvMmNGbUFBQVFFQzlKd0RIbnZxWFZ2OEFVSmg3UHY2VVhsTUFFd0FBQ0toWEFiRDZCNEF5OWMxb0V3QUFDS2p6UFFESG5tYjFEd0NsdStmbWJ2Y0NtQUFBUUVDZENvRFZQd0RVb1d0bW13QUFRRUI3WGI3SThoOEEyckoxQW5DNThUOEFWS1ZMZG0rZkFQUitkMkVBb0hSSFRnQXUveTZyZndDbzBiWU1keE1nQUFTa0FBQkFRQnNMZ1BFL0FOVHRxQ3czQVFDQWdEWS9CZUR1ZndCbzF0b0p3T1hYRy84RFFBczJaYm90QUFBSVNBRUFnSUFPRlFEamZ3Qm95N3BzTndFQWdJQU9Qd1hnN244QWFKNEpBQUFFOUpBQ2NQa045djhCb0VXckdXOENBQUFCS1FBQUVKQUNBQUFCTFM3YlA1bFNTdW55cDl2L0I0RFcvZDlIbjdKSXlRUUFBRUk2OEQ0QTNnQUFBS0l3QVFDQWdCUUFBQWhvY2RuK3lYVDVNLzdLRFlBQUVNVC8vZGwzTGt3QUFDQWdCUUFBQWxJQUFDQWdCUUFBQWxJQUFDQ2dDMjhFNUQyQUFDQVVFd0FBQ0dqeG1HZmU1ajBBQUNDWVBla1BBUEhZQWdDQWdCUUFBQWhvenhNQUFCQ1BDUUFBQktRQUFFQkFDZ0FBQktRQUFFQkFDZ0FBQk9RcEFBQUl5QVFBQUFKU0FBQWdJQVVBQUFKU0FBQWdJQVVBQUFMeUZBQUFCR1FDQUFBQktRQUFFTkJlc2djQUFPR1lBQUJBUUFvQUFBVGtLUUFBQ01nRUFBQUNVZ0FBSUNBRkFBQUNVZ0FBSUNBRkFBQUM4aFFBQUFSa0FnQUFBU2tBQUJDUUFnQUFBU2tBQUJDUUFnQUFBWGtLQUFBQzJuc3c5eEVBQUxPekJRQUFBU2tBQUJDUUFnQUFBYmtKRUFBQ01nRUFnSUFVQUFBSVNBRUFnSUFVQUFBSVNBRUFnSUE4QlFBQUFlM2xQZ0FBam5idm4zeDM3OS96cU8vNTB3bU9oSllzcm56T3YvczRBSUNDREFuOGJSUUNWaWtBQUFXWUl2UTNVUVpJS2FYRmxjLzVEd1VBSUpONy8rUVoyZjdzUjMzUG4yWDdzOGxQQVFESW9HL3dmK0dPejNiKzJ1TW5Udlg2M29wQVRJc3JuNnNBQU16bDNqL2VIdng5d3I2ckxxWGdVZCtyQ0VTaUFBRE1aRnY0VHhIOHE3WVZBU1VnRGdVQVlBWkhoZjhjd2IvcXFDS2dCTVNnQUFCTWJGUDQ1d2orVlp1S2dCTFFQZ1VBWUVMcndyK0U0Risxcmdnb0FXMVRBS0NIVC96S1YwLzJ2Wi8waXM5UDlyM0pvNWJ3WDFJQ1lsbGMrVHdGQUpZKzhkYnBBbjVYVDNxbGdsQ1RlLytvcnZCZldsc0N2azhKYUpIUEFpQ2trb04razAzSHJCalVvWWJ3VCtuQ2NmWjlId0hxWkFKQUNEVUcvbEFLUVg2cnEvOWF3ditnMVJKZ0N0QWVCWUFtUlFyOGJSU0NlZFU2K2w5bEs2Qjl0Z0JvZ3NEZmJQWGNLQVR6cWpIOFU3SVZFSUVDUUxXRS9qQUh6NXN5QUhFdHJueStMUURxOFlsZkZ2cFRlZEtybElGZDNmdUhiWXovbDladUEzeS9iWUJXbUFCUWhaS0MvNXFycmg3OWUzN210cytOL2ozN1dwNWpSV0E4TllkL1NyWUJXcWNBVUt4Y29UOUZ3Ty82Wjg1WkVBNmVkMlVBMnFVQVVKeTVnajlIMEErMTZWaW5MZ2FtQXRBdUJZQWl6Qkg2TlFWK1Y2dC9wNmtLZ2FrQXRFY0JJS3NwZzcvRndOOW1qa0pnS2dCdDJIdHdrZnNRaU9qTUw0MGYvQkVEZjVzcEM4R3lDRnozYWtVZ0VwblJEaE1BWmpWMjhBdjlmZzZlcjdIS3dQTGZWQkU0N1BpSlUxVS9DZUFKZ0xZdGpyL0Erd0F3UGNGZnJyRzNDYUlYZ1MvK1FmMmZBN0MwV2dBZStRUGVBNkFsSmdCTWJxendGL3JUR0hzcWNPYVh2anA4Q1lBYUtBQk1SdkRYWjNtdWR5MEN0Z1V1cW5VYndQaS9mYllBR04wWXdTLzB5ekhHVkNCYUVXaGhHOEQ0djMyTDR5OVVBQmpQbVYvY0xmd0ZmN2wyTFFMWHZTWllDZmo5ZWt2QW9mRC9RZUhmSWxzQWpFTHd0Mi9YN1lIbHowaTBJckJVeTFhQTBYOGNKZ0RzUlBESFpTS3czZW9VSUtXeUp3SHJ3dC9xdjEwS0FJUHRFdjZDdngyN0ZBRWxvQnpDUDU3RjhSZitwd0pBYjJkKzhlU2czeWY0MnpXMENGejNtdHZIUFpBQ2ZmSDNuNzcyL3kraENHd2ErVC95Qno4Njg1RXdOd1dBWG9ZR2YwckNQNExkcGdHM2ozY2dCZHBVQWxMS1V3U08ydXNYL2pFc2pyOUlBYUNiTTc5d2N0RHZFL3p4REo0R3ZQYjJjUStrTUYvOHZjMGxJS1Y1aXNDMm0vd2UrVVBDUHdvRmdFNkdoTC9nWjBnUmlGNENVcHFtQ0hTNXUxLzR4NklBY0NTcmZuWmxHckJlbHlKd1VKOVMwUGRSUHNFZmt3TEFSbGI5ak1rMFlMMitSV0JNZ2o4MkJZQzFoRDlUVUFJMm03TUlDSDVTU21seC9NVUtBQTkxNWkwbmUzMjk0S2V2dmtYZ3V0ZmRQczJCRk9xTHZ6dCtHWGprRHd0OUhrb0I0TXY2Qm45S3dwL2hCazBEZ2hXQnBTR0ZRT0N6alFKQVNrbjRrNGNTQVBrb0FCajVrNTB0QVpqZnczSWZBSGtKZjByUTkrZHF5TVFLZUNnRklERGhUMG1VQUpqWDR2aExiQUZFZE9iblQzYitXc0hQM1Bwc0NWejMrdHVuT3hCb21BbEFRTUtmMHZYNXVldno4d3hjcEFBRUkveXBoUklBMDFJQUFoSCsxRVlKZ09rb0FFRUlmMnFsQk1BMEZJQUFoRCsxVXdKZ2ZJdmpML1VVUU12T3ZQbGs1NjhWL3BTdTE5TUJiN2g5dWdPQkJwZ0FORXo0MDVwZWs0QWVQLzhRa1FMUUtPRlBxNVFBR0ljQ0VKendwMForYm1GM0NrQ0R1cTU2dkloU3M2NC92NllBc043aUNqY0JOdVdzOENlWXJqY0dQdEZOZ2ZBUWl5dGVwZ0MwNHV5YlRuYjZPdUZQYXpxWGdEZmVQdTJCUUVWc0FUUkMrQk5aMTUvcnJ0Y0pSS0FBQkNMOGFabWZiK2hIQVdpQVZRMTA1M3FCQ3hTQXlobjl3MFcyQXFDN3hSVXYrN3liQUN0MTlrMlA2L1Ixd3A5b3V0OFUrRjhUSHdtVWF5OHRjaDhDVXhMK1JIVE5WVmQzS3dGZS93ak1Ga0NsenY1Y3Q5VS9zSm5yaU1nVWdBcDFmZEd5K2lleXp2Y0RLQUVFcFFCVVJ2aERkMG9BYktZQU5FajR3MFd1QjFoUEFhaUlWUXBNeC9WRk5KNENhSXpWRGh6bXFRQTR6QVNnRW1mZnVIMTFJdnhoc3k3WFI1ZnJERnF4bC9zQTJNNkxVaXhmdU9PekcvL2I4Uk9uWmp5U21NNis4WEhwaVcveUJrRzBUd0ZvaE5WLzNZNEsvVTFmcHd6MDEza3JBQUpZWFBGeWJ3VmNNcVAvdG5VTi9xTW9BdjExS1FHbUFMVE9QUUNReVJqaFArYjNBV0paWFBFekpnQ2xPdnNHcS85V1RSSGFKZ0g5ZEpvQ3ZOa1VnSGFaQUJTcVMvaFRwNmxXN0NZQjQzTWQwaklGb0dKVy8vV1pPcVNWZ081Y1AwUm5DNkJBUnY5dG1qT2NiUWQwVi9KV3dIMi9jOFBPMytNUlAvTG5JeHdKTGZJWUlPRjR6cDRTalJIMlhiK3ZVa0JLSmdERnNmcWZ4cERWOTVobElNZG9YcG5wTHNjVVlLckFIMEloaU1sbkFkQzBYWUozK1hzRktTbWxuVDhuNEw2UGxCUDRxMWJMeUNOK1ZDR0lZSEhGejVvQWxPTHM2NjMreHpUbXFudlhFbUFDVUw1T1U0Q2Y3ejhGMkRYNGQvbloyZlZuUUJGb20zc0FhTkxZZ2Z1Rk96NDcrTVUwMTUzNXV4d3p1eGtTK2xQOG5HejZubDEvTGc3K1BaU0I5cGdBRk1McWZ6eFRCdTZRUU0zNWFKNEMwTSt1VTRBK3dWL1NJNXQ5Zms0VWdYYVlBTkNVT1o2ekY2cXM2aHI4SllYK1FYMCtaR3I1ZDFVRTZ1Y213RXBZL1c4MzE0dXJFdEN1VHA4V3VQS2FlZCtIanc3L1VrTi9rNjVsNEw2UDNKQWU4VXdsb0dZbUFBVTQrenB2TndxMU9QdTZ4NlVudnVXL21nditkYlk5Q2JNOEI0cEFuUlNBQ2xqOWJ6ZjNpNjBwUUx1MlRRRzJYWTh0QlA4cVJhQk5QZ3NnTTZ0L3FNZFI0ZitGT3o3YlpQZ2Z0TzN2dUcwcVFsbjJQQUlBMHpwKzRwVDNBV2pBcHZCdlBmVFhPV29pY04rSGIwZ1BOd21vZ2dsQTRZei90OHY1bkQxdE9uamRYWFBWMWNKL2cwMS8vM01mdmlHZE13MG8zbDVhZUF3Z2wxdGUrMVc1RHdGWTQvYXZmVXhLMy9lVWkvOTdnM3V2ZjlwY2gxU3NvODVQK3ZSUGZ2bC9mczNwOTg5d05QUmhBbEF3cS85MnpEMk9OLzRIdGxFQU1ySDZCeUFuQlFCbU10ZXEzT3FmRXAzNzBQVzVENEVWQ2tDaGpQL2JOSFU0QzM5S3BnU1VSUUhJd1BnL3RxbENXdmhUQXlXZ0hBOUxpNVQ4bXZuWEZsYi8vZVFLdmwzKzNMR1BXZmhUazNNZnVqNy82N0JmSmdDUXkxaWhMZnlCSVJTQW1kM3lHdU4vTGpwKzR0VGdBTi9sOTBKdTUyNnlGWkNiQWxBWTQvOWhhbi9PZmhubTI3NXYxNjlqdU9qdjdqZVZkZWRWQ2NqTHB3RkNZWVI3UHNKL1d1cytSZlBjVGRlbmgvLzR4eklkVVd3bUFEVERjL2JzUXZqUHcza3VoNmNBWnZ4bC8zOTZuck9IK3B5N3lWTUJPWDZaQUJURS92ODRQR2RQWDFhbDgxcDdQOEFIM1E4d053V0FKbm5PbnE2RWZ4N09lMzV1QXFSWngwK2NHdVZGUnZqSDg2aVAzWno3RUVJNjk4SHIwOE9mNVliQXVaZ0F6T1NXVjl2L3o4Rno5aHpGS2pRdjV6OHZFNEJDMlArZjFzRWdQK3BGUitCRFhxWUE4OWxMaTl5SEFQTVM4cVJrOVZtS2RlOE5JSmZtWVFJQUV6QmxBRXFuQU16Z2xsZlovNCtnNjRyeTROY3BBM0RZdVE5Y254NytiTnNBVTFNQUNtRC92MzVEeDhscng1OU1idE8vMTljKzcrNlpqeVNlZjN2UC9xSC96M1dRaHdJQU94aGpIM241UGJ3QUFuUHlHQ0FNTlBaTlpHNUttNGZ6WEtiVmY1ZHpIL0RPZ0ZQekZBQU1NRldJR0lYQ0FmSnBVaVlBQUJDUUFqQ3hXMTdwQ1lEV1REMUNOcUlHNXFBQVpPWUpnTHJNRmM1S0FEQTFCUUFJUTdFcTI2RWJBZC92UnNBcEtRQUFFTkJlV3JqTkVycVllL1hvaVFCSVNVWk54d1FBQUFMYWV6RDNFUURBQmpKcU9pWUFBQkNRQWpDaFQ3N2lSTzVEQUlDMWZCaFFSdDREQU1xeTdwUHFvRlUrQ3dDQWNzbW95ZGdDZ0k3bWZpVFBJNERBbEJRQUFBaElBUUNBZ0JRQTZHR3VzYnp4L3pTYzE3S3QvdnRjK2xOL2tlbElZbkFUSVBSMC9NU3BTZDhXV0VqQmw4aW5TWmtBQUVCQUNnQU1NTlVxM2VvZm1Jc0NBQU9OSGRiQ0g1aVRBZ0E3T0g3aTFNN0JQY2Izb0R2bnVreUhiZ0I4amhzQXA2WUF3QWlHaG9vd0FuTHhGQUNNNUdDWUgvV1VnTkRQYitvbk9laG43VFVobXlibnc0QmdBa0llaHJ2MHVjYi9jN0FGQUFBQktRQkFTS1kwWmZEdmtJOENBRUF4alAvbm93QUFZVmw5NXVYODUrVXBBQUNLY09uenJQN25aQUlBaEdZVm1vZnpucDhDQUlRbmpPYTE3bnhiL2M5UEFjam9NN2Q5THZjaEFHUW4vUE5RQUNiMGhMZmRrZnNRZ0k1TUFlYmhQSmREQVFENEV1RTBMYVAvc25nS0FPQUFueE13amJYaC8zemhuOU9lVDF3QVlHNlhQdi9tM0ljUW5pMEFnQlcyQXNibGZKWkpBUUJZUTJpTlkvM28zK3EvQkFvQXdBWkt3RzZFZjlrVWdNeThGd0NVVFFrWVJ2aVh6MU1BRTN2QzIrOU1uM3pwVitZK0RHQUh5ekR6ZE1CMm13clRwUzhRL3FYWmV6RDNFUUJVd2lPQ1I5c1UvbnN2dURuSm12TFlBZ0Rvd1piQWVrZUZQMlhheTMwQUFMV3hKWERSVVlWSStKZE5BUUFZS1BxV2dGVi8zV3dCRk1DVEFGQ3Y0eWRPaGRzV09PcnZMUHpyNFNtQUdaeCt4NTNwVXkveEpBQzBMTUsyd0xhaXMvZEM0VjhUV3dBQVBTd25kdGRjZGZYYS85NWlFUkQ4YlZJQUFBYUlVQVFFZjlzVWdFSjg1cmJQYlh3aEFjcXc3bjZkYmRmdXdSQ3RvUXgwdlo5QitOZFBBWmlKK3dDZ1hkdW1BVXVsbG9FK056RUsvbllvQUFBaldZYmorWGM5YmV2WHJvYnVuSVZneUZNTGdyODluZ0lBR011WFhrLzNYblF4TE0vZnVMME1wTFE1bEhjcEJycytubmp3NzBGN1RBQUs0ajRBS05mUTkrdFlobWpYSXJBcXgzc01DUDRZRklBWm5YN25uZWxUTDNZZkFMVG85RHZ2UFBLL3I0YnEwRUl3QllFZmt3SUFrRUhPUWlEd1NVa0JBQ2pDdWxBZW94UUllelpSQUFyalBnQW9UNjdQNnhEZVRNbFRBRE03ZmVPZDZWTXZjaDhBdE9UMGpYY21yNlhVeHFjQkFrQkFDa0NCZkR3d2xNUDFTS3NVZ0F4TzMzajA0MEpBUFZ6UDFFb0JLSlJWQitUbk9xUmxiZ0lFMklYWFVDcGxBcERKNlhjWkcwTHRYTWZVYkU5OUxaZjNCSUI4dW8zL3ZYNVNMeE9BakU2LzY2N2Nod0FNNVBxbGRncEE0ZHlFQlBOejNSR0JBZ0FBQVhrS0lMUFQ3NzRyZmVvRmo4MTlHRUFQcDk5OWwrMS9xbWNDVUFIalNKaVA2NDBvRklBQ25INjNtNG1nRnE1WFdxRUFWTUtxQktibk9pTVNCUUFBQWxJQUN0RmxyR2gxQXRQcGNuMFovOU9TdlFmZHlRclFpZGRMV21JQ1VKQnJmOU1VQUhMb2NsMTF1VDZoSmdvQUFBU2tBQlRHRkFEbVpmVlBWQW9BQUFTa0FCVElGQURtWWZWUFpENExvR0tmdWUxejZacXJyczU5R0ZDbHppWGFheVNOTWdFbzFMWHZzZXFBM0Z5SHRFd0JLRmlYRng5YkFkQmZwOUcvOEtkeENnQUFCS1FBRk00VUFNWmw5UThYS0FDTlVBSmdPOWNKWE9RcGdBcGMrOTY3MHFlZis5amNod0VoWFB2ZXU5ejVUd2dtQUpXNDlyMjJBbUFYblViL0hhNHphSVVDMEJnbEFBNXpYY0JoQ2tCRnJFNWdPcTR2b2xFQUdtUzFBeGU1SG1BOUJhQXlYVmNwWHZTZyszVmc5VTlFaTBmLzZoMFA1ajRJK3Z2MGM3bzlGZUN6QW9pcWMvaS9UL2dUa3dsQXBieG93ZTVjUjBTMjU0SFh0dm5FUUNMcXZnWG05WSs0VEFBcWR1MzcvcnZUMTdrZmdFaTZqLzY3WFQvUUtnV2dja29BWENUOG9Uc0ZvQUZlektBNzF3dGM0TE1BQW5FL0FDM3JQT1h5bWdjcEpST0FabHo3VzdZQ2lLdno2TC9qZFFJUktBQU5VUUtJU1BqRE1BcEFZNVFBSWhIK01Kd0MwQ0FsZ0FpRVAreEdBUWhPQ2FCR2ZtNWhkNHRILy9xZFBndWdVWi8reWNkMC9scFBCMUNMUHVGLzdXOWIvY01tSmdBTjYvUGlaMFZGRFlRL2pFY0JhSndTUUN1RVA0eExBUWhBQ2FCMndoL0d0OWgzRDBBWXQ3b25nQXIxQ2YvSEMzL29iTEgvTmdVZ2tsdC9RZ21nSHIzQy8vM0NIL3F3QlJCTW54ZEoyd0hrSlB4aFdncEFRRW9BcFJQK01EMWJBSUgxMlE1SXlaWUEwK3RiT0lVL0RHY0NFRmpmRjAvVEFLWWsvR0ZlQ2tCd1NnQWxFUDR3djhYK2I5Z0NJS1Zibjkxdk95QWxXd0xzYmtpaGZQd0hoRCtNd1FTQWxOS3dGMVhUQUhZaC9DRXZFd0FPNlRzTk1BbWdyOTRqZjhFUG8xTUFXTXVXQUZPdzZvZHkyQUpnTFZzQ2pFMzRRMWxNQURqU2tFbEFTcVlCWERTMEdBcC9tTlppLyswS0FOdmQraXhiQXZRM2FOWC9RY0VQYzFBQTZHeElDVWhKRVlobzhLcGYrTU5zRkFCNkdWb0NVbElFSXRqbFBoRGhEL05hN0wvOUxnV0EzbTU5MWxjTStuMUtRTHVHci9yL1orUWpBYnBRQUJoc2FBbElTUkZveVc2cmZ1RVB1U2dBN0dTWEVwQ1NJbEN6WFIvN0ZQNlExMkwvSFFvQXU3djF4eFdCS0hZTy9wc0VQNVJBQVdCVWlrQzdCRCswUlFGZ2RMdVdnSlFVZ1pLTThRNlB3aC9Lb3dBd21UR0tRRXJLUUE1anZhMno0SWR5S1FCTVRoR29oK0NIT0JRQVpqRldDVmhTQnNZejlvYzRDWCtvdzJML25Rb0E4N24xeHhTQlVvd2UvQjhTL0ZBVEJZQXN4aTRDS1NrRFhVenhrYzJDSCtxa0FKRFZGRVZnU1NHWUp2Q1hCRC9VVFFHZ0NGTVdnYVVJaFdES3dGOFMvTkFHQllEaXpGRUdVbXFqRU13UitDa0pmV2lSQWtDeDVpb0NxMG9zQm5NRi9TckJEKzFhN04rb0FGQytXNStacHd5c00wVkJ5Qlh3Nnp6K3cwSWZJbEFBcUVwSlJhQTFnaDlpVVFDb2xqS3dPNkVQY1MyT0tRQTA0RitWZ2M2K1R1Z0RLYVhGWmZzbjA2VnYvaWNsZ0tZb0JCY0pmR0RWL1cvNHhzVmU3b09BS2F5R1hxUkNJUENCTGk0VWdFWG1vNENKZmQxSFZnckJqN1pUQ0ZiL2JxNW5vQXNUQUVJNkZKcGZVbkl4MkhUTUFFTW9BSERBdHBDZHNpQUllR0JPQ2dEMElLU0JWandzOXdFQUFQTlRBQUFnb01WbCt5ZFRTaWxkK2hidkJRQUFyYnYvZGQrNFNNa0VBQUJDVWdBQUlLQURUd0Y0OXhBQWlNSUVBQUFDK3ZKTmdDbWxkT2t2L0xNYkFRR2dVZmUvOWh1K1BPNDNBUUNBZ0JRQUFBaElBUUNBZ0I1U0FBN3VEUUFBN1ZqTmVCTUFBQWpvOEtjQm1nRUFRUE5NQUFBZ29FTUY0UDdYdUE4QUFGcXlMdHROQUFBZ0lBVUFBQUphV3dCc0F3QkFHelpsK3VHbkFKWlVBQUJvbGkwQUFBaG9Zd0c0LzlXMkFRQ2daa2RsdVFrQUFBU2tBQUJBUUVjV0FOc0FBRkNuYlJtKytTbUFKUlVBQUpxemRRdmcvbGVaQWdCQVRicGs5L1lKUUVycHdkMlBCUUFvaUpzQUFTQ2dUZ1hndkcwQUFLaEMxOHcyQVFDQWdCYVg3Wi9zL01WN2IvMW50d01BUUtIT3Y3TDd4TjRFQUFBQzZsVUEralFMQUdBK2ZUUGFCQUFBQXVwMUQ4RFMzbHYveGIwQUFGQ0k4Ni84K3Q0VGVoTUFBQWhvMEFRZ3BaVDJmc1VVQUFCeU8vK0svcXYvbEV3QUFDQ2t3UVZnYU9NQUFNYXhTeGJ2TkFGUUFnQWdqMTB6MkJZQUFBUzBjd0V3QlFDQWVZMlJ2WHRqSEVoU0FRQ2dLcU5zQVp6L1dWTUFBSmpEV0prNzJqMEFTZ0FBVEd2TXJIVVRJQUFFTkdvQk1BVUFnR21NbmJHalR3Q1VBQUFZMXhUWk92aXpBTGJaK3pXZkZRQUF1enIvTTlNc3JOMERBQUFCVFZZQXBtb3NBQkRGbEZrNjZRUkFDUUNBWWFiTzBNbTNBSlFBQU9obmp1d2M1NjJBdDFFQkFLQW9zOXdFZVA3bHBnQUEwTVZjbVRuYlV3QktBQUFjYmM2c25QVXhRQ1VBQU5hYk95Tm5meDhBSlFBQUhpcEhObVo1SXlBbEFBQXV5SldKazcwVmNCZDdiL04yd1FERWRmNm44eTJJc3hhQWxGSzZSQWtBSUtBSE1vWi9TZ1Y4RmtEdUV3QUFjeXNoKzdJWGdKVEtPQkVBTUlkU01xK0lBcEJTT1NjRUFLWlNVdFpsdndkZzFTVnYrNFI3QWdCb3pnTS8vYVJpd2orbEFndEFTaWxkOGh0S0FBRHRlT0JsWllWL1NnVnRBUnhVNG9rQ2dDRkt6YlFpQzBCSzVaNHdBT2lxNUN3cnRnQ2tWUGFKQTRDamxKNWhSUmVBbE1vL2dRQ3dxb2JzS3ZJbXdFM2NIQWhBeVdvSS9xV3FDa0JLS1YzeWRpVUFnUEk4OE5KNndqK2xDcllBVnRWMmdnRm9YNDNaVk4wRTRDRFRBQUJ5cWpINGw2cWJBQnhVODRrSG9HNjFaMURWQlNDbCt2OEJBS2hQQzlsVDlSYkFLbHNDQUV5cGhlQmZhcW9BcEpUU0plOVFBZ0FZM3dNdmFTZjhVMnF3QUN3cEFnQ01vYlhnWDJxMkFDd3BBZ0FNMFdyd0wxVi9FK0EycmY4REFqQytDTm5SL0FUZ0lOTUFBSTRTSWZpWFFoV0FKVVVBZ0lNaUJmOVN5QUt3ZE1rN0ZRR0F5QjU0Y2J6Z1h3cGRBSllVQVlCWUlnZi9rZ0p3Z0NJQTBEYkJmNUVDc0lFeUFOQUdvYitlQXJDRklnQlFKOEYvTkFXZ0IyVUFvR3hDdnpzRllLQkxibFFHQUVyd3dJdUUvaEFLd0FpVUFZQjVDZjNkS1FBVFVBZ0F4aVh3eDZjQXpFQWhBT2hINEU5UEFjaEVLUUM0UU5qbm9RQVU2cEozblZFUWdDWTg4TUxyQkh5Qi9oLzgwQjdWdVM0NFhRQUFBQUJKUlU1RXJrSmdnZz09IiwgInNpemVzIjogIjUxMng1MTIiLCAidHlwZSI6ICJpbWFnZS9wbmciLCAicHVycG9zZSI6ICJhbnkgbWFza2FibGUifV19" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">VL</div>
+      <div>
+        <h1>VarsityLane</h1>
+        <p id="headerSubtitle">HS Bowling • Full & Baker Tracker</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="sm" onclick="openAppDrawerModal()" title="App Drawer & Android Install" style="display:inline-flex;align-items:center;gap:6px">
+        <span style="display:inline-grid;grid-template-columns:repeat(3,4px);gap:2px;padding:1px">
+          <i style="display:block;width:4px;height:4px;border-radius:1px;background:currentColor"></i>
+          <i style="display:block;width:4px;height:4px;border-radius:1px;background:currentColor"></i>
+          <i style="display:block;width:4px;height:4px;border-radius:1px;background:currentColor"></i>
+          <i style="display:block;width:4px;height:4px;border-radius:1px;background:currentColor"></i>
+          <i style="display:block;width:4px;height:4px;border-radius:1px;background:currentColor"></i>
+          <i style="display:block;width:4px;height:4px;border-radius:1px;background:currentColor"></i>
+          <i style="display:block;width:4px;height:4px;border-radius:1px;background:currentColor"></i>
+          <i style="display:block;width:4px;height:4px;border-radius:1px;background:currentColor"></i>
+          <i style="display:block;width:4px;height:4px;border-radius:1px;background:currentColor"></i>
+        </span>
+        <span>App</span>
+      </button>
+      <button class="primary sm" onclick="openAddBowlerModal()">+ Bowler</button>
+      <button class="success sm" onclick="openNewMatchModal()">+ Match</button>
+    </div>
+  </header>
+
+  <div class="container" id="appRoot"></div>
+
+  <nav class="bottom-nav">
+    <button id="nav-matches" class="active" onclick="switchTab('matches')">
+      <span>🎳</span>
+      <span>Matches</span>
+    </button>
+    <button id="nav-roster" onclick="switchTab('roster')">
+      <span>👥</span>
+      <span>Roster (30)</span>
+    </button>
+    <button id="nav-stats" onclick="switchTab('stats')">
+      <span>📊</span>
+      <span>Season Stats</span>
+    </button>
+    <button id="nav-setup" onclick="switchTab('setup')">
+      <span>⚙️</span>
+      <span>Format & Data</span>
+    </button>
+  </nav>
+
+  <!-- Modal Container -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
+    <div class="modal" id="modalBox"></div>
+  </div>
+
+  <script>
+    const PALETTE = [
+      { name: 'Crimson', hex: '#ef4444' },
+      { name: 'Electric Blue', hex: '#3b82f6' },
+      { name: 'Emerald', hex: '#22c55e' },
+      { name: 'Amber', hex: '#f59e0b' },
+      { name: 'Royal Purple', hex: '#a855f7' },
+      { name: 'Tangerine', hex: '#f97316' },
+      { name: 'Teal', hex: '#14b8a6' },
+      { name: 'Magenta', hex: '#ec4899' },
+      { name: 'Cyan', hex: '#06b6d4' },
+      { name: 'Lime', hex: '#84cc16' }
+    ];
+
+    const STORAGE_KEY = 'varsitylane_hs_bowling_v1';
+
+    function makeEmptyFrame(ownerId = null) {
+      return {
+        shots: [],          // array of pins knocked down per shot
+        marks: [],          // 'X', '/', '-', 'G', or pin count
+        shotBowlers: [],    // bowlerId per shot
+        shotBalls: [],      // ballId per shot
+        shotPinsDown: [],   // array of pin numbers (1..10) knocked down per shot
+        shotPinsLeft: [],   // array of pin numbers (1..10) left standing per shot
+        ownerId
+      };
+    }
+
+    function createDefaultState() {
+      const bowlers = [
+        {
+          id: 'b1', name: 'Aiden Miller', color: PALETTE[0].hex, colorName: PALETTE[0].name,
+          hand: 'R', style: '1H', activeWeekly: true,
+          balls: [
+            { id: 'ball-1', name: 'Phaze II', weight: '15', cover: 'Solid' },
+            { id: 'ball-2', name: 'Hustle Rip', weight: '15', cover: 'Pearl' },
+            { id: 'ball-3', name: 'T-Zone Spare', weight: '15', cover: 'Plastic/Spare' }
+          ]
+        },
+        {
+          id: 'b2', name: 'Chloe Vance', color: PALETTE[1].hex, colorName: PALETTE[1].name,
+          hand: 'L', style: '2H', activeWeekly: true,
+          balls: [
+            { id: 'ball-4', name: 'Zen Master', weight: '14', cover: 'Solid' },
+            { id: 'ball-5', name: 'White Dot', weight: '14', cover: 'Plastic/Spare' }
+          ]
+        },
+        {
+          id: 'b3', name: 'Noah Brooks', color: PALETTE[2].hex, colorName: PALETTE[2].name,
+          hand: 'R', style: '2H', activeWeekly: true,
+          balls: [
+            { id: 'ball-6', name: 'Summit Ascent', weight: '15', cover: 'Pearl' },
+            { id: 'ball-7', name: 'Pitch Black', weight: '15', cover: 'Urethane' }
+          ]
+        },
+        {
+          id: 'b4', name: 'Sophia Hayes', color: PALETTE[3].hex, colorName: PALETTE[3].name,
+          hand: 'R', style: '1H', activeWeekly: true,
+          balls: [
+            { id: 'ball-8', name: 'IQ Tour Ruby', weight: '14', cover: 'Pearl' },
+            { id: 'ball-9', name: 'Twist', weight: '14', cover: 'Hybrid' }
+          ]
+        },
+        {
+          id: 'b5', name: 'Ethan Cole', color: PALETTE[4].hex, colorName: PALETTE[4].name,
+          hand: 'L', style: '1H', activeWeekly: true,
+          balls: [
+            { id: 'ball-10', name: 'Venom Shock', weight: '15', cover: 'Solid' },
+            { id: 'ball-11', name: 'Ice Storm', weight: '15', cover: 'Plastic/Spare' }
+          ]
+        },
+        {
+          id: 'b6', name: 'Maya Lin', color: PALETTE[5].hex, colorName: PALETTE[5].name,
+          hand: 'R', style: '1H', activeWeekly: true,
+          balls: [
+            { id: 'ball-12', name: 'Hy-Road Pearl', weight: '14', cover: 'Pearl' }
+          ]
+        },
+        {
+          id: 'b7', name: 'Lucas Grant', color: PALETTE[6].hex, colorName: PALETTE[6].name,
+          hand: 'R', style: '2H', activeWeekly: true,
+          balls: [
+            { id: 'ball-13', name: 'Outer Limits', weight: '15', cover: 'Hybrid' }
+          ]
+        },
+        {
+          id: 'b8', name: 'Zoe Bennett', color: PALETTE[7].hex, colorName: PALETTE[7].name,
+          hand: 'L', style: '1H', activeWeekly: true,
+          balls: [
+            { id: 'ball-14', name: 'Tropical Surge', weight: '14', cover: 'Pearl' }
+          ]
+        }
+      ];
+
+      const match = createMatchObject({
+        matchName: 'Opening Dual — Valley View',
+        division: 'varsity',
+        opponent: 'Valley View High School',
+        mode: 'standard', // 'standard' or 'tournament'
+        fullGamesCount: 2,
+        bakerGamesCount: 5,
+        starters: ['b1', 'b2', 'b3', 'b4', 'b5'],
+        subs: ['b6', 'b7', 'b8'],
+        bakerRotation: ['b1', 'b2', 'b3', 'b4', 'b5']
+      });
+
+      return {
+        activeTab: 'matches',
+        bowlers,
+        matches: [match],
+        activeMatchId: match.id,
+        selectedSegment: { type: 'full', index: 0 },
+        selectedFullRow: 0,
+        selectedFrame: 0,
+        selectedShotIndex: 0,
+        selectedBallIdByBowler: {},
+        selectedPinsDown: []
+      };
+    }
+
+    function createMatchObject({ matchName, division = 'varsity', opponent, mode, fullGamesCount, bakerGamesCount, starters, subs, bakerRotation, matchSquadIds = null }) {
+      const computedSquad = Array.from(new Set(matchSquadIds || [...starters, ...subs].filter(Boolean))).slice(0, MAX_MATCH_BOWLERS);
+      const cleanOpponent = opponent || 'Opponent Varsity';
+      const cleanDivision = division === 'jv' ? 'jv' : 'varsity';
+      const cleanMatchName = (matchName && matchName.trim()) ? matchName.trim() : `${cleanDivision === 'jv' ? 'JV' : 'Varsity'} vs. ${cleanOpponent}`;
+      const fullGames = Array.from({ length: fullGamesCount }, (_, gIdx) => ({
+        index: gIdx,
+        lines: starters.map((starterId) => ({
+          starterId,
+          frames: Array.from({ length: 10 }, () => makeEmptyFrame(starterId))
+        }))
+      }));
+
+      const bakerGames = Array.from({ length: bakerGamesCount }, (_, bIdx) => ({
+        index: bIdx,
+        rotation: [...bakerRotation], // 5 slots corresponding to F1..F5 (and F6..F10)
+        eliminatedBowlerIds: [],
+        frames: Array.from({ length: 10 }, (_, fIdx) => makeEmptyFrame(bakerRotation[fIdx % 5]))
+      }));
+
+      return {
+        id: 'match-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        date: new Date().toISOString().slice(0, 10),
+        matchName: cleanMatchName,
+        division: cleanDivision,
+        opponent: cleanOpponent,
+        mode,
+        fullGamesCount,
+        bakerGamesCount,
+        starters: [...starters],
+        subs: [...subs],
+        matchSquadIds: computedSquad,
+        fullGames,
+        bakerGames
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.bowlers || !parsed.matches || !parsed.matches.length) return createDefaultState();
+        return parsed;
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+
+    function getBowler(id) {
+      return state.bowlers.find((b) => b.id === id) || {
+        id,
+        name: 'Bowler',
+        color: '#64748b',
+        colorName: 'Slate',
+        hand: 'R',
+        style: '1H',
+        balls: []
+      };
+    }
+
+    function getActiveMatch() {
+      return state.matches.find((m) => m.id === state.activeMatchId) || state.matches[0];
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('nav.bottom-nav button').forEach((btn) => btn.classList.remove('active'));
+      const activeBtn = document.getElementById('nav-' + tab);
+      if (activeBtn) activeBtn.classList.add('active');
+      saveState();
+      render();
+    }
+
+    // Standard 10-pin frame scoring calculator
+    function computeFrameTotals(frames) {
+      // Flatten shots with frame metadata
+      const shotEvents = [];
+      for (let f = 0; f < 10; f++) {
+        const fr = frames[f] || makeEmptyFrame();
+        for (let s = 0; s < fr.shots.length; s++) {
+          shotEvents.push({ frameIndex: f, shotIndex: s, pins: fr.shots[s] });
+        }
+      }
+
+      const totals = Array(10).fill(null);
+      let running = 0;
+      let cursor = 0;
+
+      for (let f = 0; f < 10; f++) {
+        const fr = frames[f] || makeEmptyFrame();
+        if (!fr.shots.length) {
+          cursor += 0;
+          continue;
+        }
+
+        if (f < 9) {
+          const s1 = fr.shots[0];
+          const isStrike = s1 === 10;
+          const isSpare = !isStrike && fr.shots.length >= 2 && (s1 + fr.shots[1] === 10);
+
+          if (isStrike) {
+            const next1 = shotEvents[cursor + 1];
+            const next2 = shotEvents[cursor + 2];
+            if (next1 && next2) {
+              running += 10 + next1.pins + next2.pins;
+              totals[f] = running;
+            }
+            cursor += 1;
+          } else if (isSpare) {
+            const next1 = shotEvents[cursor + 2];
+            if (next1) {
+              running += 10 + next1.pins;
+              totals[f] = running;
+            }
+            cursor += 2;
+          } else if (fr.shots.length >= 2) {
+            running += s1 + fr.shots[1];
+            totals[f] = running;
+            cursor += 2;
+          } else {
+            cursor += 1;
+          }
+        } else {
+          // 10th frame: sum all recorded shots in frame 10 once complete
+          const sum10 = fr.shots.reduce((a, b) => a + b, 0);
+          const firstStrikeOrSpare = fr.shots[0] === 10 || (fr.shots.length >= 2 && fr.shots[0] + fr.shots[1] === 10);
+          const expectedShots = firstStrikeOrSpare ? 3 : 2;
+          if (fr.shots.length >= expectedShots) {
+            running += sum10;
+            totals[9] = running;
+          }
+        }
+      }
+
+      return { totals, finalScore: running };
+    }
+
+    function formatMarksForFrame(fr, frameIndex) {
+      const out = [];
+      const shots = fr.shots || [];
+      if (frameIndex < 9) {
+        if (shots.length >= 1) {
+          if (shots[0] === 10) {
+            out.push('X');
+          } else {
+            out.push(shots[0] === 0 ? '-' : String(shots[0]));
+            if (shots.length >= 2) {
+              if (shots[0] + shots[1] === 10) {
+                out.push('/');
+              } else {
+                out.push(shots[1] === 0 ? '-' : String(shots[1]));
+              }
+            }
+          }
+        }
+      } else {
+        // Frame 10
+        let firstTen = shots[0] === 10;
+        for (let i = 0; i < shots.length; i++) {
+          const p = shots[i];
+          if (i === 0) {
+            out.push(p === 10 ? 'X' : (p === 0 ? '-' : String(p)));
+          } else if (i === 1) {
+            if (!firstTen && shots[0] + p === 10) {
+              out.push('/');
+            } else {
+              out.push(p === 10 ? 'X' : (p === 0 ? '-' : String(p)));
+            }
+          } else if (i === 2) {
+            const prevIsStrike = shots[1] === 10;
+            const prevWasSpare = !firstTen && (shots[0] + shots[1] === 10);
+            if (!prevIsStrike && !prevWasSpare && shots[1] + p === 10) {
+              out.push('/');
+            } else {
+              out.push(p === 10 ? 'X' : (p === 0 ? '-' : String(p)));
+            }
+          }
+        }
+      }
+      return out;
+    }
+
+    // Pin Deck Helpers
+    function getAvailablePinsForCurrentShot(fr, frameIndex, shotIndex) {
+      if (!fr || shotIndex === 0) return [1,2,3,4,5,6,7,8,9,10];
+      if (frameIndex < 9) {
+        if (shotIndex === 1) {
+          const down1 = fr.shotPinsDown?.[0] || [];
+          const left1 = [1,2,3,4,5,6,7,8,9,10].filter((n) => !down1.includes(n));
+          return left1.length ? left1 : [1,2,3,4,5,6,7,8,9,10];
+        }
+      } else {
+        // Frame 10
+        if (shotIndex === 1) {
+          if (fr.shots[0] === 10) return [1,2,3,4,5,6,7,8,9,10];
+          const down0 = fr.shotPinsDown?.[0] || [];
+          const left0 = [1,2,3,4,5,6,7,8,9,10].filter((n) => !down0.includes(n));
+          return left0.length ? left0 : [1,2,3,4,5,6,7,8,9,10];
+        }
+        if (shotIndex === 2) {
+          const s0Strike = fr.shots[0] === 10;
+          const s1Strike = fr.shots[1] === 10;
+          const s01Spare = !s0Strike && (fr.shots[0] + fr.shots[1] === 10);
+          if (s1Strike || s01Spare) return [1,2,3,4,5,6,7,8,9,10];
+          const down1 = fr.shotPinsDown?.[1] || [];
+          const left1 = [1,2,3,4,5,6,7,8,9,10].filter((n) => !down1.includes(n));
+          return left1.length ? left1 : [1,2,3,4,5,6,7,8,9,10];
+        }
+      }
+      return [1,2,3,4,5,6,7,8,9,10];
+    }
+
+    function togglePinSelection(pinNum) {
+      const idx = state.selectedPinsDown.indexOf(pinNum);
+      if (idx >= 0) {
+        state.selectedPinsDown.splice(idx, 1);
+      } else {
+        state.selectedPinsDown.push(pinNum);
+      }
+      state.selectedPinsDown.sort((a, b) => a - b);
+      saveState();
+      render();
+    }
+
+    function selectQuickPins(count) {
+      const match = getActiveMatch();
+      const fr = getCurrentFrameObject(match);
+      const avail = getAvailablePinsForCurrentShot(fr, state.selectedFrame, state.selectedShotIndex);
+      const bowlerId = getCurrentShotBowlerId(match, fr, state.selectedFrame, state.selectedShotIndex);
+      const bowler = getBowler(bowlerId);
+
+      // Handedness-aware default knockdown order
+      const priority = bowler.hand === 'L'
+        ? [1, 2, 4, 3, 5, 7, 6, 8, 9, 10]
+        : [1, 3, 6, 2, 5, 10, 9, 8, 4, 7];
+
+      const orderedAvail = [
+        ...priority.filter((p) => avail.includes(p)),
+        ...avail.filter((p) => !priority.includes(p))
+      ];
+      state.selectedPinsDown = orderedAvail.slice(0, Math.max(0, Math.min(count, avail.length)));
+      saveState();
+      render();
+    }
+
+    function getCurrentFrameObject(match) {
+      if (!match) return makeEmptyFrame();
+      if (state.selectedSegment.type === 'full') {
+        const g = match.fullGames[state.selectedSegment.index] || match.fullGames[0];
+        const line = g.lines[state.selectedFullRow] || g.lines[0];
+        return line.frames[state.selectedFrame];
+      } else {
+        const b = match.bakerGames[state.selectedSegment.index] || match.bakerGames[0];
+        return b.frames[state.selectedFrame];
+      }
+    }
+
+    function getCurrentShotBowlerId(match, fr, frameIndex, shotIndex) {
+      if (fr.shotBowlers && fr.shotBowlers[shotIndex]) {
+        return fr.shotBowlers[shotIndex];
+      }
+      if (state.selectedSegment.type === 'full') {
+        const g = match.fullGames[state.selectedSegment.index] || match.fullGames[0];
+        const line = g.lines[state.selectedFullRow] || g.lines[0];
+        return fr.ownerId || line.starterId;
+      } else {
+        const b = match.bakerGames[state.selectedSegment.index] || match.bakerGames[0];
+        return fr.ownerId || b.rotation[frameIndex % 5];
+      }
+    }
+
+    function getActiveBallIdForBowler(bowlerId) {
+      const bowler = getBowler(bowlerId);
+      const saved = state.selectedBallIdByBowler[bowlerId];
+      if (saved && bowler.balls?.some((b) => b.id === saved)) return saved;
+      return bowler.balls?.[0]?.id || null;
+    }
+
+    function setActiveBallForBowler(bowlerId, ballId) {
+      state.selectedBallIdByBowler[bowlerId] = ballId;
+      saveState();
+      render();
+    }
+
+    function recordShotFromDeck(overridePinsCount = null) {
+      const match = getActiveMatch();
+      if (!match) return;
+      const fr = getCurrentFrameObject(match);
+      const fIdx = state.selectedFrame;
+      const sIdx = state.selectedShotIndex;
+      const avail = getAvailablePinsForCurrentShot(fr, fIdx, sIdx);
+
+      let downPins = [...state.selectedPinsDown].filter((p) => avail.includes(p));
+      let pinsKnocked = downPins.length;
+
+      if (overridePinsCount !== null) {
+        pinsKnocked = overridePinsCount;
+        const bowlerId = getCurrentShotBowlerId(match, fr, fIdx, sIdx);
+        const bowler = getBowler(bowlerId);
+        const priority = bowler.hand === 'L'
+          ? [1, 2, 4, 3, 5, 7, 6, 8, 9, 10]
+          : [1, 3, 6, 2, 5, 10, 9, 8, 4, 7];
+        const orderedAvail = [
+          ...priority.filter((p) => avail.includes(p)),
+          ...avail.filter((p) => !priority.includes(p))
+        ];
+        downPins = orderedAvail.slice(0, Math.min(pinsKnocked, avail.length));
+        pinsKnocked = downPins.length;
+      }
+
+      const leftPins = avail.filter((p) => !downPins.includes(p));
+      const bowlerId = getCurrentShotBowlerId(match, fr, fIdx, sIdx);
+      const ballId = getActiveBallIdForBowler(bowlerId);
+
+      fr.shots[sIdx] = pinsKnocked;
+      fr.shotBowlers[sIdx] = bowlerId;
+      fr.shotBalls[sIdx] = ballId;
+      fr.shotPinsDown[sIdx] = downPins;
+      fr.shotPinsLeft[sIdx] = leftPins;
+      fr.marks = formatMarksForFrame(fr, fIdx);
+
+      // Advance shot / frame cursor
+      state.selectedPinsDown = [];
+      if (fIdx < 9) {
+        if (sIdx === 0 && pinsKnocked < 10) {
+          state.selectedShotIndex = 1;
+        } else {
+          state.selectedShotIndex = 0;
+          state.selectedFrame = Math.min(9, fIdx + 1);
+        }
+      } else {
+        // Frame 10
+        const firstStrikeOrSpare = fr.shots[0] === 10 || (fr.shots.length >= 2 && fr.shots[0] + fr.shots[1] === 10);
+        const maxShots = firstStrikeOrSpare ? 3 : 2;
+        if (sIdx + 1 < maxShots) {
+          state.selectedShotIndex = sIdx + 1;
+        }
+      }
+
+      saveState();
+      render();
+    }
+
+    function clearCurrentFrame() {
+      const match = getActiveMatch();
+      if (!match) return;
+      const fr = getCurrentFrameObject(match);
+      const ownerId = fr.ownerId;
+      const fresh = makeEmptyFrame(ownerId);
+      Object.assign(fr, fresh);
+      state.selectedShotIndex = 0;
+      state.selectedPinsDown = [];
+      saveState();
+      render();
+    }
+
+    // Full Game Substitution
+    function openFullSubModal(gameIndex, rowIndex, fromFrame) {
+      const match = getActiveMatch();
+      const game = match.fullGames[gameIndex];
+      const line = game.lines[rowIndex];
+      const currentOwner = line.frames[fromFrame]?.ownerId || line.starterId;
+      const usedIds = new Set(game.lines.map((l) => l.starterId));
+      game.lines.forEach((l) => l.frames.forEach((fr) => {
+        if (fr.ownerId) usedIds.add(fr.ownerId);
+      }));
+
+      const candidateBowlers = state.bowlers.filter((b) => b.id !== currentOwner);
+
+      openModal(`
+        <h3 style="margin-top:0">Full Game Substitution (Game ${gameIndex + 1})</h3>
+        <p class="muted">Replacing <strong>${getBowler(currentOwner).name}</strong> in Slot #${rowIndex + 1} from Frame ${fromFrame + 1} through Frame 10.</p>
+        <div class="form-group">
+          <label>Starting Frame</label>
+          <select id="subStartFrame">
+            ${Array.from({ length: 10 }, (_, i) => `<option value="${i}" ${i === fromFrame ? 'selected' : ''}>Frame ${i + 1}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Incoming Bowler</label>
+          <select id="subIncomingBowler">
+            ${candidateBowlers.map((b) => `<option value="${b.id}">${b.name} (${b.hand === 'L' ? 'LH' : 'RH'} • ${b.style})${match.subs.includes(b.id) ? ' [Bench Sub]' : ''}</option>`).join('')}
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+          <button onclick="closeModal()">Cancel</button>
+          <button class="primary" onclick="applyFullSub(${gameIndex}, ${rowIndex})">Confirm Sub</button>
+        </div>
+      `);
+    }
+
+    function applyFullSub(gameIndex, rowIndex) {
+      const match = getActiveMatch();
+      const game = match.fullGames[gameIndex];
+      const line = game.lines[rowIndex];
+      const startF = parseInt(document.getElementById('subStartFrame').value, 10);
+      const newBowlerId = document.getElementById('subIncomingBowler').value;
+
+      for (let f = startF; f < 10; f++) {
+        const fr = line.frames[f];
+        fr.ownerId = newBowlerId;
+        // If frame hasn't started yet, set shotBowlers cleanly
+        if (!fr.shots.length) {
+          fr.shotBowlers = [];
+        }
+      }
+      state.selectedSegment = { type: 'full', index: gameIndex };
+      state.selectedFullRow = rowIndex;
+      state.selectedFrame = startF;
+      state.selectedShotIndex = 0;
+      closeModal();
+      saveState();
+      render();
+    }
+
+    // Baker Game Substitution (Slot or Shot 2 / Shot 3, with single-game elimination)
+    function openBakerSubModal(bakerIndex, frameIndex, defaultShotIndex = 0) {
+      const match = getActiveMatch();
+      const baker = match.bakerGames[bakerIndex];
+      const fr = baker.frames[frameIndex];
+      const currentBowlerId = fr.shotBowlers?.[defaultShotIndex] || fr.ownerId || baker.rotation[frameIndex % 5];
+      const eliminatedSet = new Set(baker.eliminatedBowlerIds || []);
+
+      const eligibleBowlers = state.bowlers.filter(
+        (b) => b.id !== currentBowlerId && !eliminatedSet.has(b.id)
+      );
+
+      openModal(`
+        <h3 style="margin-top:0">Baker Substitution — Baker Game ${bakerIndex + 1}</h3>
+        <p class="muted">
+          Active Bowler: <strong>${getBowler(currentBowlerId).name}</strong> • Frame ${frameIndex + 1} (Pos ${(frameIndex % 5) + 1}).
+          Once removed, a bowler is <strong>eliminated for the remainder of this Baker game</strong>.
+        </p>
+        <div class="form-group">
+          <label>Sub At Shot</label>
+          <select id="bakerSubShot">
+            <option value="0" ${defaultShotIndex === 0 ? 'selected' : ''}>Shot 1 (Start of Frame ${frameIndex + 1})</option>
+            <option value="1" ${defaultShotIndex === 1 ? 'selected' : ''}>Shot 2 (Mid-Frame Spare / 2nd Ball)</option>
+            ${frameIndex === 9 ? `<option value="2" ${defaultShotIndex === 2 ? 'selected' : ''}>Shot 3 (10th Frame Final Ball)</option>` : ''}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Incoming Replacement Bowler (Eligible Only)</label>
+          <select id="bakerSubIncoming">
+            ${eligibleBowlers.length
+              ? eligibleBowlers.map((b) => `<option value="${b.id}">${b.name} (${b.hand === 'L' ? 'LH' : 'RH'} • ${b.style})</option>`).join('')
+              : `<option value="">No eligible bowlers remaining</option>`}
+          </select>
+        </div>
+        ${eliminatedSet.size ? `
+          <div class="eliminated-banner">
+            <strong>Eliminated in Baker ${bakerIndex + 1}:</strong>
+            ${Array.from(eliminatedSet).map((id) => getBowler(id).name).join(', ')}
+          </div>
+        ` : ''}
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+          <button onclick="closeModal()">Cancel</button>
+          <button class="warn" ${!eligibleBowlers.length ? 'disabled' : ''} onclick="applyBakerSub(${bakerIndex}, ${frameIndex})">
+            Eliminate Outgoing & Sub In
+          </button>
+        </div>
+      `);
+    }
+
+    function applyBakerSub(bakerIndex, frameIndex) {
+      const match = getActiveMatch();
+      const baker = match.bakerGames[bakerIndex];
+      const shotIdx = parseInt(document.getElementById('bakerSubShot').value, 10);
+      const incomingId = document.getElementById('bakerSubIncoming').value;
+      if (!incomingId) return;
+
+      const fr = baker.frames[frameIndex];
+      const outgoingId = fr.shotBowlers?.[shotIdx] || fr.ownerId || baker.rotation[frameIndex % 5];
+
+      // Mark outgoing bowler eliminated for the rest of this Baker game
+      if (!baker.eliminatedBowlerIds.includes(outgoingId)) {
+        baker.eliminatedBowlerIds.push(outgoingId);
+      }
+
+      // Assign incoming bowler to this shot and remaining shots in this frame
+      const maxShotsInFrame = frameIndex === 9 ? 3 : 2;
+      for (let s = shotIdx; s < maxShotsInFrame; s++) {
+        fr.shotBowlers[s] = incomingId;
+      }
+      if (shotIdx === 0) {
+        fr.ownerId = incomingId;
+      }
+
+      // Carry through to all subsequent frames in the same rotation slot (e.g., Frame 2 -> Frame 7)
+      const slot = frameIndex % 5;
+      baker.rotation[slot] = incomingId;
+      for (let futureF = frameIndex + 1; futureF < 10; futureF++) {
+        if (futureF % 5 === slot) {
+          baker.frames[futureF].ownerId = incomingId;
+          baker.frames[futureF].shotBowlers = [];
+        }
+      }
+
+      state.selectedSegment = { type: 'baker', index: bakerIndex };
+      state.selectedFrame = frameIndex;
+      state.selectedShotIndex = shotIdx;
+      closeModal();
+      saveState();
+      render();
+    }
+
+    // Bowler & 6-Ball Arsenal Management
+    function openAddBowlerModal() {
+      const nextColor = PALETTE[state.bowlers.length % PALETTE.length];
+      openModal(`
+        <h3 style="margin-top:0">Add Bowler On-The-Fly</h3>
+        <div class="form-group">
+          <label>Bowler Name</label>
+          <input id="newBowlerName" placeholder="e.g., Jordan Taylor" />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Handedness</label>
+            <select id="newBowlerHand">
+              <option value="R">Right-Handed (RH)</option>
+              <option value="L">Left-Handed (LH)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Delivery Style</label>
+            <select id="newBowlerStyle">
+              <option value="1H">1-Handed (1H)</option>
+              <option value="2H">2-Handed (2H)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Color Marker</label>
+          <select id="newBowlerColor">
+            ${PALETTE.map((c) => `<option value="${c.hex}" ${c.hex === nextColor.hex ? 'selected' : ''}>${c.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Primary Bowling Ball (Up to 6 in Arsenal)</label>
+          <input id="newBowlerBall" placeholder="e.g., Phase II (15 lb Solid)" />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+          <button onclick="closeModal()">Cancel</button>
+          <button class="primary" onclick="saveNewBowler()">Add Bowler</button>
+        </div>
+      `);
+    }
+
+    const MAX_ROSTER_PLAYERS = 30;
+    const MAX_MATCH_BOWLERS = 8;
+
+    function saveNewBowler() {
+      if (state.bowlers.length >= MAX_ROSTER_PLAYERS) {
+        alert('Maximum roster limit of 30 players reached.');
+        return;
+      }
+      const name = document.getElementById('newBowlerName').value.trim();
+      if (!name) return;
+      const hand = document.getElementById('newBowlerHand').value;
+      const style = document.getElementById('newBowlerStyle').value;
+      const color = document.getElementById('newBowlerColor').value;
+      const colorObj = PALETTE.find((p) => p.hex === color) || { name: 'Custom' };
+      const ballName = document.getElementById('newBowlerBall').value.trim();
+
+      const newBowler = {
+        id: 'b-' + Date.now(),
+        name,
+        color,
+        colorName: colorObj.name,
+        hand,
+        style,
+        activeWeekly: state.bowlers.filter((b) => b.activeWeekly).length < 8,
+        balls: ballName ? [{ id: 'ball-' + Date.now(), name: ballName, weight: '15', cover: 'Hybrid' }] : []
+      };
+
+      state.bowlers.push(newBowler);
+      closeModal();
+      saveState();
+      render();
+    }
+
+    function openEditBowlerArsenalModal(bowlerId) {
+      const b = getBowler(bowlerId);
+      const balls = b.balls || [];
+      openModal(`
+        <h3 style="margin-top:0">${b.name} — Profile & 6-Ball Arsenal</h3>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Handedness</label>
+            <select id="editHand">
+              <option value="R" ${b.hand === 'R' ? 'selected' : ''}>Right-Handed (RH)</option>
+              <option value="L" ${b.hand === 'L' ? 'selected' : ''}>Left-Handed (LH)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Delivery Style</label>
+            <select id="editStyle">
+              <option value="1H" ${b.style === '1H' ? 'selected' : ''}>1-Handed (1H)</option>
+              <option value="2H" ${b.style === '2H' ? 'selected' : ''}>2-Handed (2H)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Bowling Balls (${balls.length}/6)</label>
+          <div id="arsenalRows">
+            ${balls.map((ball, idx) => `
+              <div style="display:grid;grid-template-columns:2fr 1fr 1.2fr auto;gap:6px;margin-bottom:6px">
+                <input data-ball-name="${idx}" value="${ball.name}" placeholder="Ball name" />
+                <input data-ball-weight="${idx}" value="${ball.weight || '15'}" placeholder="Wt" />
+                <select data-ball-cover="${idx}">
+                  ${['Solid', 'Pearl', 'Hybrid', 'Urethane', 'Plastic/Spare'].map((cov) => `
+                    <option value="${cov}" ${ball.cover === cov ? 'selected' : ''}>${cov}</option>
+                  `).join('')}
+                </select>
+                <button class="danger sm" onclick="removeBallFromModal('${bowlerId}', ${idx})">✕</button>
+              </div>
+            `).join('')}
+          </div>
+          ${balls.length < 6 ? `
+            <div style="display:flex;gap:6px;margin-top:8px">
+              <input id="addBallNameInput" placeholder="New ball name (max 6)" />
+              <select id="addBallCoverInput" style="max-width:140px">
+                <option value="Solid">Solid</option>
+                <option value="Pearl">Pearl</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="Urethane">Urethane</option>
+                <option value="Plastic/Spare">Plastic/Spare</option>
+              </select>
+              <button class="success sm" onclick="addBallToBowler('${bowlerId}')">+ Add Ball</button>
+            </div>
+          ` : `<p class="muted">Maximum 6 balls reached for this bowler.</p>`}
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+          <button onclick="closeModal()">Close</button>
+          <button class="primary" onclick="saveBowlerArsenal('${bowlerId}')">Save Profile & Arsenal</button>
+        </div>
+      `);
+    }
+
+    function addBallToBowler(bowlerId) {
+      const b = getBowler(bowlerId);
+      b.balls = b.balls || [];
+      if (b.balls.length >= 6) return;
+      const nameEl = document.getElementById('addBallNameInput');
+      const coverEl = document.getElementById('addBallCoverInput');
+      const name = nameEl?.value.trim() || `Ball #${b.balls.length + 1}`;
+      const cover = coverEl?.value || 'Hybrid';
+      b.balls.push({ id: 'ball-' + Date.now() + '-' + b.balls.length, name, weight: '15', cover });
+      saveState();
+      openEditBowlerArsenalModal(bowlerId);
+      render();
+    }
+
+    function removeBallFromModal(bowlerId, idx) {
+      const b = getBowler(bowlerId);
+      b.balls.splice(idx, 1);
+      saveState();
+      openEditBowlerArsenalModal(bowlerId);
+      render();
+    }
+
+    function saveBowlerArsenal(bowlerId) {
+      const b = getBowler(bowlerId);
+      b.hand = document.getElementById('editHand').value;
+      b.style = document.getElementById('editStyle').value;
+      (b.balls || []).forEach((ball, idx) => {
+        const n = document.querySelector(`[data-ball-name="${idx}"]`);
+        const w = document.querySelector(`[data-ball-weight="${idx}"]`);
+        const c = document.querySelector(`[data-ball-cover="${idx}"]`);
+        if (n && n.value.trim()) ball.name = n.value.trim();
+        if (w && w.value.trim()) ball.weight = w.value.trim();
+        if (c) ball.cover = c.value;
+      });
+      closeModal();
+      saveState();
+      render();
+    }
+
+    // New Match Modal (Standard or Tournament)
+    function openNewMatchModal() {
+      const activeBowlers = state.bowlers.filter((b) => b.activeWeekly);
+      const pool = activeBowlers.length >= 5 ? activeBowlers : state.bowlers;
+      const defaultStarters = pool.slice(0, 5).map((b) => b.id);
+      const defaultSubs = pool.slice(5, 8).map((b) => b.id);
+      const defaultSquad = Array.from(new Set([...defaultStarters, ...defaultSubs])).slice(0, MAX_MATCH_BOWLERS);
+
+      openModal(`
+        <h3 style="margin-top:0">Create Match or Tournament (Max 8 Bowlers)</h3>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Match / Event Name</label>
+            <input id="matchNameInput" placeholder="e.g., Week 2 Dual or Holiday Baker Invite" />
+          </div>
+          <div class="form-group">
+            <label>Division</label>
+            <select id="matchDivision">
+              <option value="varsity">Varsity</option>
+              <option value="jv">Junior Varsity (JV)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Opponent Name</label>
+          <input id="matchOpponent" value="Centerville High School" />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Match Format</label>
+            <select id="matchMode" onchange="toggleTournamentInputs()">
+              <option value="standard">Standard (2 Full + 5 Baker)</option>
+              <option value="tournament">Tournament (Custom Full & Baker)</option>
+            </select>
+          </div>
+          <div id="customCountsBox" class="grid-2" style="display:none;gap:6px">
+            <div class="form-group">
+              <label>Full Games</label>
+              <input id="customFullCount" type="number" min="1" max="12" value="3" />
+            </div>
+            <div class="form-group">
+              <label>Baker Games</label>
+              <input id="customBakerCount" type="number" min="1" max="16" value="6" />
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Match / Tournament Lineup (Up to 8 Players from ${state.bowlers.length}-Player Roster) — <span id="squadCountLabel">${defaultSquad.length}/8 Selected</span></label>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:6px;max-height:150px;overflow-y:auto;background:var(--surface-2);padding:8px;border-radius:10px;border:1px solid var(--border)">
+            ${state.bowlers.map((b) => `
+              <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:12px;color:var(--text);cursor:pointer">
+                <input type="checkbox" class="match-squad-cb" value="${b.id}" ${defaultSquad.includes(b.id) ? 'checked' : ''} onchange="enforceMatchSquadLimit(this)" style="width:auto" />
+                <span class="color-dot" style="background:${b.color}"></span>
+                <span>${b.name}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+        <div class="form-group">
+          <label>5 Starting Bowlers (Full Games)</label>
+          <div class="grid-2">
+            ${[0,1,2,3,4].map((slot) => `
+              <select id="starterSlot${slot}">
+                ${state.bowlers.map((b) => `<option value="${b.id}" ${defaultStarters[slot] === b.id ? 'selected' : ''}>#${slot+1}: ${b.name}</option>`).join('')}
+              </select>
+            `).join('')}
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Up to 3 Substitutes (Max 8 Total in Match)</label>
+          <div class="grid-2">
+            ${[0,1,2].map((sSlot) => `
+              <select id="subSlot${sSlot}">
+                <option value="">— None —</option>
+                ${state.bowlers.map((b) => `<option value="${b.id}" ${defaultSubs[sSlot] === b.id ? 'selected' : ''}>Sub ${sSlot+1}: ${b.name}</option>`).join('')}
+              </select>
+            `).join('')}
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+          <button onclick="closeModal()">Cancel</button>
+          <button class="success" onclick="createMatchFromModal()">Start Match</button>
+        </div>
+      `);
+    }
+
+    function enforceMatchSquadLimit(changedCb) {
+      const checked = Array.from(document.querySelectorAll('.match-squad-cb:checked'));
+      if (checked.length > MAX_MATCH_BOWLERS) {
+        changedCb.checked = false;
+        alert('Only 8 players can bowl in a single match or tournament.');
+        return;
+      }
+      const lbl = document.getElementById('squadCountLabel');
+      if (lbl) lbl.textContent = `${checked.length}/8 Selected`;
+    }
+
+    function toggleTournamentInputs() {
+      const mode = document.getElementById('matchMode').value;
+      document.getElementById('customCountsBox').style.display = mode === 'tournament' ? 'grid' : 'none';
+    }
+
+    function createMatchFromModal() {
+      const matchName = document.getElementById('matchNameInput')?.value.trim() || '';
+      const division = document.getElementById('matchDivision')?.value || 'varsity';
+      const opponent = document.getElementById('matchOpponent').value.trim() || 'Opponent';
+      const mode = document.getElementById('matchMode').value;
+      const fullGamesCount = mode === 'standard'
+        ? 2
+        : Math.max(1, parseInt(document.getElementById('customFullCount')?.value || '3', 10));
+      const bakerGamesCount = mode === 'standard'
+        ? 5
+        : Math.max(1, parseInt(document.getElementById('customBakerCount')?.value || '6', 10));
+
+      const starters = [0,1,2,3,4].map((i) => document.getElementById('starterSlot' + i).value);
+      const subs = [0,1,2].map((i) => document.getElementById('subSlot' + i).value).filter(Boolean);
+      const checkedSquad = Array.from(document.querySelectorAll('.match-squad-cb:checked')).map((el) => el.value);
+      const matchSquadIds = Array.from(new Set([...checkedSquad, ...starters, ...subs].filter(Boolean)));
+
+      if (matchSquadIds.length > MAX_MATCH_BOWLERS) {
+        alert('Only 8 players can bowl in a match or tournament. Please keep total selected bowlers to 8 or fewer.');
+        return;
+      }
+
+      const newMatch = createMatchObject({
+        matchName,
+        division,
+        opponent,
+        mode,
+        fullGamesCount,
+        bakerGamesCount,
+        starters,
+        subs,
+        bakerRotation: [...starters],
+        matchSquadIds
+      });
+
+      state.matches.unshift(newMatch);
+      state.activeMatchId = newMatch.id;
+      state.selectedSegment = { type: 'full', index: 0 };
+      state.selectedFullRow = 0;
+      state.selectedFrame = 0;
+      state.selectedShotIndex = 0;
+      closeModal();
+      saveState();
+      render();
+    }
+
+    function openModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    }
+
+    // Seasonal Analytics: Full Games, Baker Games, Pin Leaves, and Ball Arsenal
+    function computeSeasonAnalytics() {
+      const statsByBowler = {};
+      state.bowlers.forEach((b) => {
+        const pinLeaveCounts = {};
+        const pinLeaveConverted = {};
+        for (let p = 1; p <= 10; p++) {
+          pinLeaveCounts[p] = 0;
+          pinLeaveConverted[p] = 0;
+        }
+        statsByBowler[b.id] = {
+          bowler: b,
+          fullFramesBowled: 0,
+          fullCompletedScores: [],
+          bakerFramesBowled: 0,
+          bakerShot1Pins: 0,
+          bakerShot1Count: 0,
+          shot1Count: 0,
+          strikes: 0,
+          spareAttempts: 0,
+          sparesMade: 0,
+          pinLeaveCounts,
+          pinLeaveConverted,
+          leaveComboCounts: {},
+          ballStats: {}
+        };
+      });
+
+      const ensureBallStat = (st, ballId) => {
+        const key = ballId || 'unassigned';
+        if (!st.ballStats[key]) {
+          const foundBall = st.bowler.balls?.find((x) => x.id === ballId);
+          st.ballStats[key] = {
+            name: foundBall ? foundBall.name : 'Unassigned Ball',
+            shots: 0,
+            pins: 0,
+            shot1s: 0,
+            strikes: 0,
+            spareOpps: 0,
+            spares: 0
+          };
+        }
+        return st.ballStats[key];
+      };
+
+      state.matches.forEach((match) => {
+        // Full games
+        match.fullGames.forEach((game) => {
+          game.lines.forEach((line) => {
+            const { totals, finalScore } = computeFrameTotals(line.frames);
+            const ownersInLine = new Set();
+            line.frames.forEach((fr) => {
+              if (fr.shots?.length) {
+                const owner = fr.ownerId || line.starterId;
+                ownersInLine.add(owner);
+                if (statsByBowler[owner]) statsByBowler[owner].fullFramesBowled += 1;
+              }
+              fr.shots?.forEach((pins, sIdx) => {
+                const bId = fr.shotBowlers?.[sIdx] || fr.ownerId || line.starterId;
+                const st = statsByBowler[bId];
+                if (!st) return;
+                const ballSt = ensureBallStat(st, fr.shotBalls?.[sIdx]);
+                ballSt.shots += 1;
+                ballSt.pins += pins;
+
+                if (sIdx === 0) {
+                  st.shot1Count += 1;
+                  ballSt.shot1s += 1;
+                  if (pins === 10) {
+                    st.strikes += 1;
+                    ballSt.strikes += 1;
+                  } else {
+                    const left = fr.shotPinsLeft?.[0] || [];
+                    left.forEach((pinNum) => {
+                      st.pinLeaveCounts[pinNum] = (st.pinLeaveCounts[pinNum] || 0) + 1;
+                    });
+                    if (left.length) {
+                      const comboKey = left.slice().sort((a, b) => a - b).join('-');
+                      st.leaveComboCounts[comboKey] = (st.leaveComboCounts[comboKey] || 0) + 1;
+                    }
+                  }
+                } else if (sIdx === 1 && fr.shots[0] < 10) {
+                  st.spareAttempts += 1;
+                  ballSt.spareOpps += 1;
+                  const madeSpare = (fr.shots[0] + pins) === 10;
+                  if (madeSpare) {
+                    st.sparesMade += 1;
+                    ballSt.spares += 1;
+                    const left1 = fr.shotPinsLeft?.[0] || [];
+                    left1.forEach((pinNum) => {
+                      st.pinLeaveConverted[pinNum] = (st.pinLeaveConverted[pinNum] || 0) + 1;
+                    });
+                  }
+                }
+              });
+            });
+
+            if (finalScore > 0 && ownersInLine.size === 1) {
+              const onlyOwner = Array.from(ownersInLine)[0];
+              if (statsByBowler[onlyOwner]) {
+                statsByBowler[onlyOwner].fullCompletedScores.push(finalScore);
+              }
+            }
+          });
+        });
+
+        // Baker games
+        match.bakerGames.forEach((baker) => {
+          baker.frames.forEach((fr, fIdx) => {
+            if (fr.shots?.length) {
+              const primaryOwner = fr.ownerId || baker.rotation[fIdx % 5];
+              if (statsByBowler[primaryOwner]) {
+                statsByBowler[primaryOwner].bakerFramesBowled += 1;
+              }
+            }
+            fr.shots?.forEach((pins, sIdx) => {
+              const bId = fr.shotBowlers?.[sIdx] || fr.ownerId || baker.rotation[fIdx % 5];
+              const st = statsByBowler[bId];
+              if (!st) return;
+              const ballSt = ensureBallStat(st, fr.shotBalls?.[sIdx]);
+              ballSt.shots += 1;
+              ballSt.pins += pins;
+
+              if (sIdx === 0) {
+                st.bakerShot1Count += 1;
+                st.bakerShot1Pins += pins;
+                st.shot1Count += 1;
+                ballSt.shot1s += 1;
+                if (pins === 10) {
+                  st.strikes += 1;
+                  ballSt.strikes += 1;
+                } else {
+                  const left = fr.shotPinsLeft?.[0] || [];
+                  left.forEach((pinNum) => {
+                    st.pinLeaveCounts[pinNum] = (st.pinLeaveCounts[pinNum] || 0) + 1;
+                  });
+                  if (left.length) {
+                    const comboKey = left.slice().sort((a, b) => a - b).join('-');
+                    st.leaveComboCounts[comboKey] = (st.leaveComboCounts[comboKey] || 0) + 1;
+                  }
+                }
+              } else if (sIdx === 1 && fr.shots[0] < 10) {
+                st.spareAttempts += 1;
+                ballSt.spareOpps += 1;
+                const madeSpare = (fr.shots[0] + pins) === 10;
+                if (madeSpare) {
+                  st.sparesMade += 1;
+                  ballSt.spares += 1;
+                  const left1 = fr.shotPinsLeft?.[0] || [];
+                  left1.forEach((pinNum) => {
+                    st.pinLeaveConverted[pinNum] = (st.pinLeaveConverted[pinNum] || 0) + 1;
+                  });
+                }
+              }
+            });
+          });
+        });
+      });
+
+      return statsByBowler;
+    }
+
+    // Rendering
+    function render() {
+      const root = document.getElementById('appRoot');
+      const match = getActiveMatch();
+      document.getElementById('headerSubtitle').textContent =
+        `${match.matchName || match.opponent} (${match.division === 'jv' ? 'Junior Varsity' : 'Varsity'} vs. ${match.opponent}) • ${match.mode === 'standard' ? 'Standard (2 Full + 5 Baker)' : `Tournament (${match.fullGamesCount} Full + ${match.bakerGamesCount} Baker)`}`;
+
+      if (state.activeTab === 'matches') {
+        root.innerHTML = renderMatchesTab(match);
+      } else if (state.activeTab === 'roster') {
+        root.innerHTML = renderRosterTab();
+      } else if (state.activeTab === 'stats') {
+        root.innerHTML = renderStatsTab();
+      } else {
+        root.innerHTML = renderSetupTab(match);
+      }
+    }
+
+    function renderMatchesTab(match) {
+      const segTabs = [];
+      for (let i = 0; i < match.fullGames.length; i++) {
+        const active = state.selectedSegment.type === 'full' && state.selectedSegment.index === i;
+        segTabs.push(`<button class="${active ? 'primary' : ''} sm" onclick="selectSegment('full', ${i})">Full Game ${i + 1}</button>`);
+      }
+      for (let i = 0; i < match.bakerGames.length; i++) {
+        const active = state.selectedSegment.type === 'baker' && state.selectedSegment.index === i;
+        segTabs.push(`<button class="${active ? 'primary' : ''} sm" onclick="selectSegment('baker', ${i})">Baker Game ${i + 1}</button>`);
+      }
+
+      const activeBowlerId = getCurrentShotBowlerId(
+        match,
+        getCurrentFrameObject(match),
+        state.selectedFrame,
+        state.selectedShotIndex
+      );
+      const activeBowler = getBowler(activeBowlerId);
+      const activeBallId = getActiveBallIdForBowler(activeBowlerId);
+
+      const scorecardHtml = state.selectedSegment.type === 'full'
+        ? renderFullGameScorecard(match, match.fullGames[state.selectedSegment.index] || match.fullGames[0])
+        : renderBakerGameScorecard(match, match.bakerGames[state.selectedSegment.index] || match.bakerGames[0]);
+
+      return `
+        <div class="card">
+          <div class="card-title">
+            <div>
+              <span>${match.matchName || match.opponent}</span>
+              <span class="pill" style="margin-left:6px">${match.division === 'jv' ? 'Junior Varsity' : 'Varsity'}</span>
+              <span class="pill">vs. ${match.opponent}</span>
+              <span class="pill">${match.date}</span>
+              <span class="pill">${match.mode === 'standard' ? 'Standard Match' : 'Tournament'}</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${segTabs.join('')}
+            </div>
+          </div>
+          ${scorecardHtml}
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span>
+                <span class="color-dot" style="background:${activeBowler.color}"></span>
+                ${activeBowler.name} (${activeBowler.hand === 'L' ? 'LH' : 'RH'} • ${activeBowler.style}) — Frame ${state.selectedFrame + 1}, Shot ${state.selectedShotIndex + 1}
+              </span>
+              <button class="danger sm" onclick="clearCurrentFrame()">Clear Frame</button>
+            </div>
+
+            <div class="form-group">
+              <label>Active Bowling Ball (Arsenal up to 6)</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                ${(activeBowler.balls || []).length
+                  ? activeBowler.balls.map((ball) => `
+                    <button class="sm ${ball.id === activeBallId ? 'primary' : ''}" onclick="setActiveBallForBowler('${activeBowler.id}', '${ball.id}')">
+                      🎳 ${ball.name} (${ball.cover})
+                    </button>
+                  `).join('')
+                  : `<span class="muted">No balls saved yet. Tap <strong>Edit / Arsenal</strong> in Roster.</span>`}
+              </div>
+            </div>
+
+            ${renderPinDeck(match)}
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Quick Pin Entry & Substitutions</span>
+            </div>
+            <p class="muted" style="margin-top:0">
+              Tap pins on the 10-pin deck to set exact pins knocked down, or use quick buttons below. Standing pins are automatically tracked for season leave analytics.
+            </p>
+            <div class="keypad-grid">
+              ${[0,1,2,3,4,5,6,7,8,9].map((n) => `
+                <button class="key-btn" onclick="recordShotFromDeck(${n})">${n === 0 ? '0 / -' : n}</button>
+              `).join('')}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+              <button class="success" onclick="recordShotFromDeck(10)">${state.selectedShotIndex === 0 ? 'STRIKE (X)' : 'SPARE (/)'}</button>
+              <button class="primary" onclick="recordShotFromDeck()">Record Deck (${state.selectedPinsDown.length} Pins)</button>
+            </div>
+
+            ${state.selectedSegment.type === 'baker' ? `
+              <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap">
+                <button class="warn sm" onclick="openBakerSubModal(${state.selectedSegment.index}, ${state.selectedFrame}, 0)">
+                  Sub Slot (F${state.selectedFrame + 1})
+                </button>
+                <button class="warn sm" onclick="openBakerSubModal(${state.selectedSegment.index}, ${state.selectedFrame}, 1)">
+                  Sub on Shot 2 (F${state.selectedFrame + 1})
+                </button>
+              </div>
+            ` : `
+              <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+                <button class="warn sm" onclick="openFullSubModal(${state.selectedSegment.index}, ${state.selectedFullRow}, ${state.selectedFrame})">
+                  Sub Bowler in Slot #${state.selectedFullRow + 1} from Frame ${state.selectedFrame + 1}
+                </button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectSegment(type, index) {
+      state.selectedSegment = { type, index };
+      state.selectedFrame = 0;
+      state.selectedShotIndex = 0;
+      state.selectedPinsDown = [];
+      saveState();
+      render();
+    }
+
+    function renderFullGameScorecard(match, game) {
+      let teamTotal = 0;
+      const rowsHtml = game.lines.map((line, rIdx) => {
+        const { totals, finalScore } = computeFrameTotals(line.frames);
+        teamTotal += finalScore;
+        const starter = getBowler(line.starterId);
+
+        const frameCells = line.frames.map((fr, fIdx) => {
+          const owner = getBowler(fr.ownerId || line.starterId);
+          const marks = formatMarksForFrame(fr, fIdx);
+          const isActive = state.selectedSegment.type === 'full' &&
+            state.selectedSegment.index === game.index &&
+            state.selectedFullRow === rIdx &&
+            state.selectedFrame === fIdx;
+          const maxBoxes = fIdx === 9 ? 3 : 2;
+
+          return `
+            <td class="frame-box ${isActive ? 'active-frame' : ''}" onclick="selectFullCell(${game.index}, ${rIdx}, ${fIdx})">
+              <div class="frame-top-bar" style="background:${owner.color}"></div>
+              <div class="marks-row">
+                ${Array.from({ length: maxBoxes }, (_, mIdx) => `<div class="mark-box">${marks[mIdx] || ''}</div>`).join('')}
+              </div>
+              <div class="frame-score">${totals[fIdx] !== null ? totals[fIdx] : ''}</div>
+              <div class="frame-owner" title="${owner.name}">${owner.name.split(' ')[0]}</div>
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="bowler-cell">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span class="color-dot" style="background:${starter.color}"></span>
+                  <div>
+                    <div style="font-weight:700">${starter.name}</div>
+                    <div class="muted">${starter.hand === 'L' ? 'LH' : 'RH'} • ${starter.style}</div>
+                  </div>
+                </div>
+                <button class="warn sm" onclick="event.stopPropagation();openFullSubModal(${game.index}, ${rIdx}, ${state.selectedFrame})">SUB</button>
+              </div>
+            </td>
+            ${frameCells}
+            <td style="font-weight:800;font-size:14px">${finalScore}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="score-scroll">
+          <table class="score-table">
+            <thead>
+              <tr>
+                <th style="text-align:left">Starter / Slot</th>
+                ${Array.from({ length: 10 }, (_, i) => `<th>F${i + 1}</th>`).join('')}
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">
+          <span class="muted">Tap any frame to select & enter pins; tap <strong>SUB</strong> to substitute from a frame forward.</span>
+          <strong>Full Game ${game.index + 1} Team Total: ${teamTotal}</strong>
+        </div>
+      `;
+    }
+
+    function selectFullCell(gameIndex, rowIndex, frameIndex) {
+      state.selectedSegment = { type: 'full', index: gameIndex };
+      state.selectedFullRow = rowIndex;
+      state.selectedFrame = frameIndex;
+      state.selectedShotIndex = 0;
+      state.selectedPinsDown = [];
+      saveState();
+      render();
+    }
+
+    function renderBakerGameScorecard(match, baker) {
+      const { totals, finalScore } = computeFrameTotals(baker.frames);
+      const elimIds = baker.eliminatedBowlerIds || [];
+
+      const frameCells = baker.frames.map((fr, fIdx) => {
+        const b0 = getBowler(fr.shotBowlers?.[0] || fr.ownerId || baker.rotation[fIdx % 5]);
+        const b1 = getBowler(fr.shotBowlers?.[1] || fr.shotBowlers?.[0] || fr.ownerId || baker.rotation[fIdx % 5]);
+        const subbedMidFrame = b0.id !== b1.id;
+        const marks = formatMarksForFrame(fr, fIdx);
+        const isActive = state.selectedSegment.type === 'baker' &&
+          state.selectedSegment.index === baker.index &&
+          state.selectedFrame === fIdx;
+        const maxBoxes = fIdx === 9 ? 3 : 2;
+
+        const topStrip = subbedMidFrame
+          ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:3px">
+               <div style="height:5px;border-radius:2px;background:${b0.color}"></div>
+               <div style="height:5px;border-radius:2px;background:${b1.color}"></div>
+             </div>`
+          : `<div class="frame-top-bar" style="background:${b0.color}"></div>`;
+
+        const ownerLabel = subbedMidFrame
+          ? `${b0.name.split(' ')[0]}→${b1.name.split(' ')[0]}`
+          : b0.name.split(' ')[0];
+
+        return `
+          <td class="frame-box ${isActive ? 'active-frame' : ''}" onclick="selectBakerFrame(${baker.index}, ${fIdx})">
+            ${topStrip}
+            <div class="marks-row">
+              ${Array.from({ length: maxBoxes }, (_, mIdx) => `<div class="mark-box">${marks[mIdx] || ''}</div>`).join('')}
+            </div>
+            <div class="frame-score">${totals[fIdx] !== null ? totals[fIdx] : ''}</div>
+            <div class="frame-owner" title="${ownerLabel}">${ownerLabel}</div>
+          </td>
+        `;
+      }).join('');
+
+      const slotButtons = baker.rotation.map((bId, slotIdx) => {
+        const b = getBowler(bId);
+        return `
+          <button class="sm" onclick="openBakerSubModal(${baker.index}, ${slotIdx}, 0)">
+            <span class="color-dot" style="background:${b.color}"></span>
+            Pos ${slotIdx + 1}: ${b.name.split(' ')[0]} (SUB)
+          </button>
+        `;
+      }).join('');
+
+      return `
+        ${elimIds.length ? `
+          <div class="eliminated-banner">
+            <strong>Eliminated in Baker Game ${baker.index + 1}:</strong>
+            ${elimIds.map((id) => getBowler(id).name).join(', ')} (cannot bowl again in this Baker game)
+          </div>
+        ` : ''}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          ${slotButtons}
+        </div>
+        <div class="score-scroll">
+          <table class="score-table">
+            <thead>
+              <tr>
+                <th style="text-align:left">Baker Rotation</th>
+                ${Array.from({ length: 10 }, (_, i) => `<th>F${i + 1}</th>`).join('')}
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="bowler-cell">
+                  <strong>Baker ${baker.index + 1}</strong>
+                  <div class="muted">F1–F5 & F6–F10</div>
+                </td>
+                ${frameCells}
+                <td style="font-weight:800;font-size:14px">${finalScore}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">
+          <span class="muted">Subbing removes outgoing bowler for the rest of this Baker game; supports Shot 2 subs.</span>
+          <strong>Baker ${baker.index + 1} Score: ${finalScore}</strong>
+        </div>
+      `;
+    }
+
+    function selectBakerFrame(bakerIndex, frameIndex) {
+      state.selectedSegment = { type: 'baker', index: bakerIndex };
+      state.selectedFrame = frameIndex;
+      state.selectedShotIndex = 0;
+      state.selectedPinsDown = [];
+      saveState();
+      render();
+    }
+
+    function renderPinDeck(match) {
+      const fr = getCurrentFrameObject(match);
+      const avail = getAvailablePinsForCurrentShot(fr, state.selectedFrame, state.selectedShotIndex);
+      const rows = [
+        [7, 8, 9, 10],
+        [4, 5, 6],
+        [2, 3],
+        [1]
+      ];
+
+      return `
+        <div class="pin-deck-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span class="muted"><strong>10-Pin Deck</strong> (Green = Knocked Down, Red = Left Standing)</span>
+            <button class="sm" onclick="state.selectedPinsDown=[];saveState();render()">Reset Pins</button>
+          </div>
+          ${rows.map((r) => `
+            <div class="pin-row">
+              ${r.map((pin) => {
+                const isAvail = avail.includes(pin);
+                const isDown = state.selectedPinsDown.includes(pin);
+                let cls = 'unselected';
+                if (!isAvail) cls = 'down';
+                else if (isDown) cls = 'down';
+                else if (state.selectedPinsDown.length > 0) cls = 'standing';
+                return `
+                  <button class="pin-btn ${cls}" ${!isAvail ? 'disabled' : ''} onclick="togglePinSelection(${pin})">
+                    ${pin}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderRosterTab() {
+      const weeklyCount = state.bowlers.filter((b) => b.activeWeekly).length;
+      return `
+        <div class="card">
+          <div class="card-title">
+            <span>Weekly Roster & 6-Ball Arsenal (${weeklyCount}/8 Active Weekly)</span>
+            <button class="primary sm" onclick="openAddBowlerModal()">+ Add Bowler On-The-Fly</button>
+          </div>
+          <p class="muted" style="margin-top:0">
+            Toggle weekly active status (up to 8 weekly bowlers), switch right/left handedness or 1H/2H style, and manage up to 6 bowling balls per player.
+          </p>
+          <div class="grid-2">
+            ${state.bowlers.map((b) => `
+              <div class="card" style="margin-bottom:0;background:var(--surface-2)">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span class="color-dot" style="background:${b.color};width:16px;height:16px"></span>
+                    <div>
+                      <div style="font-weight:700;font-size:15px">${b.name}</div>
+                      <div class="muted">${b.colorName} • ${b.hand === 'L' ? 'Left-Handed (LH)' : 'Right-Handed (RH)'} • ${b.style}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:6px">
+                    <button class="sm ${b.activeWeekly ? 'success' : ''}" onclick="toggleWeeklyBowler('${b.id}')">
+                      ${b.activeWeekly ? 'Weekly ✓' : 'Bench'}
+                    </button>
+                    <button class="sm" onclick="openEditBowlerArsenalModal('${b.id}')">
+                      Edit / Balls (${(b.balls || []).length}/6)
+                    </button>
+                  </div>
+                </div>
+                <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+                  ${(b.balls || []).length
+                    ? b.balls.map((ball) => `<span class="pill">🎳 ${ball.name} • ${ball.cover}</span>`).join('')
+                    : `<span class="muted">No balls configured</span>`}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleWeeklyBowler(bowlerId) {
+      const b = getBowler(bowlerId);
+      const currentActive = state.bowlers.filter((x) => x.activeWeekly).length;
+      if (!b.activeWeekly && currentActive >= 8) {
+        alert('Weekly roster is already at 8 bowlers. Toggle one off first or add/adjust as needed.');
+        return;
+      }
+      b.activeWeekly = !b.activeWeekly;
+      saveState();
+      render();
+    }
+
+
+    function buildSeasonStatsCsv() {
+      const statsMap = computeSeasonAnalytics();
+      const rows = [
+        [
+          'Bowler', 'Color', 'Handedness', 'Style', 'Weekly Active',
+          'Full Frames Bowled', 'Full Game Avg', 'Baker Frames Bowled', 'Baker Shot 1 Avg',
+          'First-Ball Strike %', 'Spare Conversion %',
+          'Pin 1 Left', 'Pin 2 Left', 'Pin 3 Left', 'Pin 4 Left', 'Pin 5 Left',
+          'Pin 6 Left', 'Pin 7 Left', 'Pin 8 Left', 'Pin 9 Left', 'Pin 10 Left',
+          'Top Leave Combos', 'Ball Arsenal Summary'
+        ]
+      ];
+
+      Object.values(statsMap).forEach((st) => {
+        const fullAvg = st.fullCompletedScores.length
+          ? (st.fullCompletedScores.reduce((a, b) => a + b, 0) / st.fullCompletedScores.length).toFixed(1)
+          : '';
+        const bakerF1Avg = st.bakerShot1Count
+          ? (st.bakerShot1Pins / st.bakerShot1Count).toFixed(2)
+          : '';
+        const strikePct = st.shot1Count
+          ? ((st.strikes / st.shot1Count) * 100).toFixed(1) + '%'
+          : '';
+        const sparePct = st.spareAttempts
+          ? ((st.sparesMade / st.spareAttempts) * 100).toFixed(1) + '%'
+          : '';
+        const pinLeaves = Array.from({ length: 10 }, (_, idx) => st.pinLeaveCounts[idx + 1] || 0);
+        const topCombos = Object.entries(st.leaveComboCounts)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5)
+          .map(([combo, c]) => `${combo} (${c})`)
+          .join('; ');
+        const ballSummary = Object.values(st.ballStats)
+          .map((bs) => `${bs.name}: ${bs.shots} shots, ${bs.pins} pins`)
+          .join(' | ');
+
+        rows.push([
+          st.bowler.name,
+          st.bowler.colorName || st.bowler.color,
+          st.bowler.hand === 'L' ? 'Left-Handed' : 'Right-Handed',
+          st.bowler.style,
+          st.bowler.activeWeekly ? 'Yes' : 'No',
+          st.fullFramesBowled,
+          fullAvg,
+          st.bakerFramesBowled,
+          bakerF1Avg,
+          strikePct,
+          sparePct,
+          ...pinLeaves,
+          topCombos,
+          ballSummary
+        ]);
+      });
+
+      const matchLogRows = [
+        [],
+        ['Match Name', 'Division', 'Opponent', 'Date', 'Format', 'Full Games', 'Baker Games']
+      ];
+      state.matches.forEach((m) => {
+        matchLogRows.push([
+          m.matchName || m.opponent,
+          m.division === 'jv' ? 'Junior Varsity' : 'Varsity',
+          m.opponent,
+          m.date,
+          m.mode,
+          m.fullGamesCount,
+          m.bakerGamesCount
+        ]);
+      });
+
+      return rows.concat(matchLogRows)
+        .map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+    }
+
+    function exportSeasonStatsToGoogleSheets() {
+      const csv = buildSeasonStatsCsv();
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `varsitylane-season-stats-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(csv).catch(() => {});
+      }
+
+      openModal(`
+        <h3 style="margin-top:0">Export Season Stats to Google Sheets</h3>
+        <p class="muted">
+          A Google Sheets-ready CSV file has been downloaded and all season statistics have been copied to your clipboard.
+        </p>
+        <ol class="muted" style="padding-left:18px;line-height:1.5">
+          <li>Open <strong>Google Sheets</strong> (or click <em>Open New Google Sheet</em> below).</li>
+          <li>Go to <strong>File → Import → Upload</strong> and select the downloaded CSV file (or paste directly into cell <strong>A1</strong>).</li>
+        </ol>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap">
+          <a href="https://sheets.new" target="_blank" rel="noopener noreferrer" style="text-decoration:none">
+            <button class="success">Open New Google Sheet</button>
+          </a>
+          <button class="primary" onclick="closeModal()">Done</button>
+        </div>
+      `);
+    }
+
+    function renderStatsTab() {
+      const statsMap = computeSeasonAnalytics();
+      const list = Object.values(statsMap);
+
+      return `
+        <div class="card">
+          <div class="card-title">
+            <span>Season Full Game, Baker & Spare Analytics</span>
+            <button class="success sm" onclick="exportSeasonStatsToGoogleSheets()">📊 Export to Google Sheets</button>
+          </div>
+          <div class="score-scroll">
+            <table class="score-table" style="min-width:720px">
+              <thead>
+                <tr>
+                  <th style="text-align:left">Bowler</th>
+                  <th>Style</th>
+                  <th>Full Frames</th>
+                  <th>Full Avg</th>
+                  <th>Baker Frames</th>
+                  <th>Baker F1 Avg</th>
+                  <th>Strike %</th>
+                  <th>Spare %</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map((st) => {
+                  const fullAvg = st.fullCompletedScores.length
+                    ? (st.fullCompletedScores.reduce((a, b) => a + b, 0) / st.fullCompletedScores.length).toFixed(1)
+                    : '—';
+                  const bakerF1Avg = st.bakerShot1Count
+                    ? (st.bakerShot1Pins / st.bakerShot1Count).toFixed(2)
+                    : '—';
+                  const strikePct = st.shot1Count
+                    ? ((st.strikes / st.shot1Count) * 100).toFixed(0) + '%'
+                    : '—';
+                  const sparePct = st.spareAttempts
+                    ? ((st.sparesMade / st.spareAttempts) * 100).toFixed(0) + '%'
+                    : '—';
+                  return `
+                    <tr>
+                      <td class="bowler-cell">
+                        <span class="color-dot" style="background:${st.bowler.color}"></span>
+                        <strong>${st.bowler.name}</strong>
+                      </td>
+                      <td>${st.bowler.hand === 'L' ? 'LH' : 'RH'} • ${st.bowler.style}</td>
+                      <td>${st.fullFramesBowled}</td>
+                      <td>${fullAvg}</td>
+                      <td>${st.bakerFramesBowled}</td>
+                      <td>${bakerF1Avg}</td>
+                      <td>${strikePct}</td>
+                      <td>${sparePct}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          ${list.map((st) => {
+            const topLeaves = Object.entries(st.leaveComboCounts)
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 4);
+            const ballEntries = Object.values(st.ballStats);
+            return `
+              <div class="card">
+                <div class="card-title">
+                  <span>
+                    <span class="color-dot" style="background:${st.bowler.color}"></span>
+                    ${st.bowler.name} — Season Pin Leaves & Arsenal
+                  </span>
+                </div>
+                <div class="muted" style="margin-bottom:6px"><strong>Pins Left Standing After Shot 1 (Season):</strong></div>
+                <div class="heatmap-grid">
+                  ${Array.from({ length: 10 }, (_, idx) => {
+                    const pin = idx + 1;
+                    const cnt = st.pinLeaveCounts[pin] || 0;
+                    const conv = st.pinLeaveConverted[pin] || 0;
+                    return `
+                      <div class="heat-cell">
+                        <div style="font-weight:800;font-size:13px">Pin ${pin}</div>
+                        <div style="font-size:12px;color:#fca5a5">${cnt} left</div>
+                        <div class="muted">${cnt ? `${conv}/${cnt} conv` : '0 conv'}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                <div style="margin-top:10px" class="muted">
+                  <strong>Top Leave Combos:</strong>
+                  ${topLeaves.length ? topLeaves.map(([combo, c]) => `<span class="pill" style="margin-left:4px">${combo} (${c})</span>`).join('') : 'None recorded yet'}
+                </div>
+                <div style="margin-top:10px" class="muted">
+                  <strong>Ball Arsenal Performance:</strong>
+                  ${ballEntries.length ? `
+                    <ul style="margin:6px 0 0;padding-left:18px">
+                      ${ballEntries.map((bs) => `
+                        <li><strong>${bs.name}</strong>: ${bs.shots} shots, ${bs.pins} pins, ${bs.shot1s ? Math.round((bs.strikes / bs.shot1s) * 100) : 0}% strike, ${bs.spareOpps ? Math.round((bs.spares / bs.spareOpps) * 100) : 0}% spare</li>
+                      `).join('')}
+                    </ul>
+                  ` : 'No shots thrown yet.'}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderSetupTab(match) {
+      return `
+        <div class="card">
+          <div class="card-title">Match History & Format Switcher</div>
+          <p class="muted" style="margin-top:0">
+            Standard matches use <strong>2 Full Games</strong> (5 bowlers + up to 3 subs) and <strong>5 Baker Games</strong>. Tournament matches let you specify custom Full and Baker game counts.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <button class="success" onclick="openNewMatchModal()">+ New Standard or Tournament Match</button>
+            <button class="primary" onclick="exportSeasonStatsToGoogleSheets()">📊 Export Season Stats to Google Sheets</button>
+            <button class="danger" onclick="resetAllSeasonData()">Reset All Season Data</button>
+          </div>
+          <div class="grid-2">
+            ${state.matches.map((m) => `
+              <div class="card" style="margin-bottom:0;background:var(--surface-2)">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div>
+                    <strong>${m.matchName || m.opponent}</strong> <span class="pill">${m.division === 'jv' ? 'Junior Varsity' : 'Varsity'}</span>
+                    <div class="muted">vs. ${m.opponent} • ${m.date} • ${m.mode === 'standard' ? 'Standard (2 Full + 5 Baker)' : `Tournament (${m.fullGamesCount} Full + ${m.bakerGamesCount} Baker)`}</div>
+                  </div>
+                  <button class="sm ${m.id === match.id ? 'primary' : ''}" onclick="selectMatch('${m.id}')">
+                    ${m.id === match.id ? 'Active' : 'Open'}
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectMatch(matchId) {
+      state.activeMatchId = matchId;
+      state.selectedSegment = { type: 'full', index: 0 };
+      state.selectedFrame = 0;
+      state.selectedShotIndex = 0;
+      saveState();
+      switchTab('matches');
+    }
+
+    function resetAllSeasonData() {
+      if (!confirm('Reset all matches, scores, and pin leave stats back to default?')) return;
+      state = createDefaultState();
+      saveState();
+      render();
+    }
+
+
+    let deferredAndroidInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredAndroidInstallPrompt = e;
+    });
+
+    (function registerVarsityLaneServiceWorker() {
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        try {
+          const swBlob = new Blob(["const CACHE_NAME = 'varsitylane-android-v1';\nself.addEventListener('install', (event) => {\n  self.skipWaiting();\n});\nself.addEventListener('activate', (event) => {\n  event.waitUntil(self.clients.claim());\n});\nself.addEventListener('fetch', (event) => {\n  if (event.request.method !== 'GET') return;\n  event.respondWith(\n    caches.match(event.request).then((cached) => {\n      if (cached) return cached;\n      return fetch(event.request).then((response) => {\n        if (!response || response.status !== 200 || response.type !== 'basic') {\n          return response;\n        }\n        const clone = response.clone();\n        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});\n        return response;\n      }).catch(() => cached);\n    })\n  );\n});"], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl, { scope: './' }).catch(() => {});
+        } catch (_) {}
+      }
+    })();
+
+    function triggerAndroidInstall() {
+      const statusEl = document.getElementById('androidInstallStatus');
+      if (deferredAndroidInstallPrompt) {
+        deferredAndroidInstallPrompt.prompt();
+        deferredAndroidInstallPrompt.userChoice.then((choice) => {
+          if (statusEl) {
+            statusEl.textContent = choice && choice.outcome === 'accepted'
+              ? 'Installed! Check your Android Home screen or App drawer for VarsityLane.'
+              : 'Install prompt dismissed. You can also use Chrome menu (⋮) → Add to Home screen.';
+          }
+          deferredAndroidInstallPrompt = null;
+        }).catch(() => {
+          deferredAndroidInstallPrompt = null;
+        });
+        return true;
+      }
+      if (statusEl) {
+        const proto = window.location.protocol;
+        if (proto === 'file:') {
+          statusEl.textContent = 'Blocked on file:// storage: Chrome does not fire the native install prompt for local files. Host this HTML over HTTPS (GitHub Pages/Netlify) or tap Chrome ⋮ → Add to Home screen.';
+        } else {
+          statusEl.textContent = 'Browser install prompt unavailable here. Tap Chrome ⋮ (top-right menu) → Add to Home screen (or Install app) to pin VarsityLane.';
+        }
+      }
+      return false;
+    }
+
+    function openAppDrawerModal() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      openModal(`
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmdHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzFkNGVkOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iIzAyODRjNyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwZWE1ZTkiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJhbGxHcmFkIiB4MT0iMjUlIiB5MT0iMTUlIiB4Mj0iODAlIiB5Mj0iODUlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzM4YmRmOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjYwJSIgc3RvcC1jb2xvcj0iIzBmMTcyYSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwMjA2MTciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE2IiBmaWxsPSJ1cmwoI2JnR3JhZCkiLz4KICA8IS0tIEJvd2xpbmcgQmFsbCAtLT4KICA8Y2lyY2xlIGN4PSIyMTYiIGN5PSIyODgiIHI9IjEzMiIgZmlsbD0idXJsKCNiYWxsR3JhZCkiIHN0cm9rZT0iI2UwZjJmZSIgc3Ryb2tlLXdpZHRoPSI4Ii8+CiAgPGNpcmNsZSBjeD0iMTkyIiBjeT0iMjQyIiByPSIxOCIgZmlsbD0iI2Y4ZmFmYyIvPgogIDxjaXJjbGUgY3g9IjIzNCIgY3k9IjIzMiIgcj0iMTgiIGZpbGw9IiNmOGZhZmMiLz4KICA8Y2lyY2xlIGN4PSIyMTgiIGN5PSIyNzIiIHI9IjE2IiBmaWxsPSIjZjhmYWZjIi8+CiAgPCEtLSBCb3dsaW5nIFBpbiAtLT4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNTgsIDIyNCkgcm90YXRlKDE0KSI+CiAgICA8cGF0aCBkPSJNLTI0LC05NiBDLTI0LC0xMTQgMjQsLTExNCAyNCwtOTYgQzI0LC03OCAxNCwtNjYgMTgsLTQ4IEMyNCwtMjIgNDQsNiA0NCw1NiBDNDQsOTYgMjQsMTE2IDAsMTE2IEMtMjQsMTE2IC00NCw5NiAtNDQsNTYgQy00NCw2IC0yNCwtMjIgLTE4LC00OCBDLTE0LC02NiAtMjQsLTc4IC0yNCwtOTYgWiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjYiLz4KICAgIDxyZWN0IHg9Ii0yNiIgeT0iLTIyIiB3aWR0aD0iNTIiIGhlaWdodD0iMTIiIHJ4PSI0IiBmaWxsPSIjZWY0NDQ0Ii8+CiAgICA8cmVjdCB4PSItMjgiIHk9Ii0yIiB3aWR0aD0iNTYiIGhlaWdodD0iMTAiIHJ4PSIzIiBmaWxsPSIjMjU2M2ViIi8+CiAgPC9nPgo8L3N2Zz4=" alt="VarsityLane App Icon" style="width:52px;height:52px;border-radius:13px;border:1px solid var(--border);flex-shrink:0" />
+          <div>
+            <h3 style="margin:0">VarsityLane — Android App & Drawer</h3>
+            <div class="muted">${isStandalone ? 'Running in Standalone Android App Mode' : 'Ready to install to Android Home Screen / App Drawer'}</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px">
+          <button class="sm" onclick="closeModal();switchTab('matches')" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px">
+            <span style="font-size:18px">🎳</span>
+            <span>Scorecard</span>
+          </button>
+          <button class="sm" onclick="closeModal();switchTab('roster')" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px">
+            <span style="font-size:18px">👥</span>
+            <span>Roster (30)</span>
+          </button>
+          <button class="sm" onclick="closeModal();switchTab('stats')" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px">
+            <span style="font-size:18px">📊</span>
+            <span>Season Stats</span>
+          </button>
+          <button class="sm" onclick="closeModal();openNewMatchModal()" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px">
+            <span style="font-size:18px">➕</span>
+            <span>New Match</span>
+          </button>
+          <button class="sm" onclick="closeModal();exportSeasonStatsToGoogleSheets()" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px">
+            <span style="font-size:18px">📑</span>
+            <span>Sheets Export</span>
+          </button>
+          <button class="sm" onclick="closeModal();switchTab('setup')" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px">
+            <span style="font-size:18px">⚙️</span>
+            <span>Format & Data</span>
+          </button>
+        </div>
+
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px">
+          <div style="font-weight:700;font-size:13px;margin-bottom:4px">Install as an Android App</div>
+          <p class="muted" style="margin:0 0 8px">
+            Current protocol: <strong>${window.location.protocol}</strong>. Chrome on Android requires an <strong>HTTPS</strong> URL (or localhost) with a valid service worker and web manifest to trigger native PWA installation. When opened directly from local storage (<code>file://</code>) or an in-app preview, Chrome may block the install prompt—use Chrome's <strong>⋮ menu → Add to Home screen</strong> or host the file on HTTPS (e.g., GitHub Pages / Netlify).
+          </p>
+          <div id="androidInstallStatus" class="muted" style="margin:0 0 8px;color:#fcd34d"></div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+            <button class="success sm" onclick="triggerAndroidInstall()">Install on Android</button>
+            <button class="primary sm" onclick="closeModal()">Close</button>
+          </div>
+        </div>
+      `);
+    }
+
+    render();
+  </script>
+</body>
+</html>
